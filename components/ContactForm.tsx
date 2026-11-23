@@ -1,9 +1,10 @@
 'use client';
 
-import { useState, useEffect, type FormEvent } from 'react';
+import { useState, useEffect, useRef, type FormEvent } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { CheckIcon } from './icons';
+import { CheckCircle2 } from 'lucide-react';
 import { trackFormStart, trackGenerateLead, trackFormError } from '@/lib/gtag';
+import { PrimaryButton } from './PrimaryButton';
 
 type FormState = 'idle' | 'submitting' | 'success' | 'error';
 
@@ -47,12 +48,11 @@ function taskFromTipus(tipus: string | null): TaskOption {
   }
 }
 
-interface ContactFormProps {
-  defaultTask?: TaskOption;
-  className?: string;
-}
+const fieldClass =
+  'w-full rounded-[4px] border border-line px-3.5 py-2.5 text-sm text-ink bg-bg focus:outline-none focus:border-accent transition-colors';
+const labelClass = 'block label text-silver mb-2';
 
-export function ContactForm({ defaultTask, className = '' }: ContactFormProps) {
+export function ContactForm({ defaultTask, className = '' }: { defaultTask?: TaskOption; className?: string }) {
   const searchParams = useSearchParams();
   const initialTask = defaultTask ?? taskFromTipus(searchParams.get('tipus'));
 
@@ -60,6 +60,7 @@ export function ContactForm({ defaultTask, className = '' }: ContactFormProps) {
   const [errorMsg, setErrorMsg] = useState('');
   const [task, setTask] = useState<TaskOption>(initialTask);
   const [hasStarted, setHasStarted] = useState(false);
+  const submittingRef = useRef(false);
 
   useEffect(() => {
     if (!defaultTask) {
@@ -78,6 +79,8 @@ export function ContactForm({ defaultTask, className = '' }: ContactFormProps) {
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setState('submitting');
     setErrorMsg('');
 
@@ -123,16 +126,18 @@ export function ContactForm({ defaultTask, className = '' }: ContactFormProps) {
       trackFormError(msg);
       setState('error');
       setErrorMsg(msg);
+    } finally {
+      submittingRef.current = false;
     }
   };
 
   if (state === 'success') {
     return (
-      <div className={`bg-white rounded-xl p-8 border border-line text-center ${className}`}>
-        <div className="w-14 h-14 rounded-full bg-mist text-accent flex items-center justify-center mx-auto mb-4">
-          <CheckIcon className="w-7 h-7" />
+      <div className={`bg-surface rounded-lg p-8 border border-line text-left ${className}`}>
+        <div className="w-12 h-12 rounded bg-[#1A6BE812] border border-[#1A6BE840] text-accent flex items-center justify-center mb-4">
+          <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
         </div>
-        <h3 className="font-bold text-xl text-navy mb-2">Megkaptuk a megkeresését</h3>
+        <h3 className="font-display font-semibold text-xl text-ink mb-2">Megkaptuk a megkeresését</h3>
         <p className="text-sm text-muted mb-6 leading-relaxed">
           Köszönjük, hogy írt a Kamera Fehérvár oldalán. A feladat részleteinek egyeztetéséhez a megadott
           elérhetőségen jelentkezünk.
@@ -147,18 +152,16 @@ export function ContactForm({ defaultTask, className = '' }: ContactFormProps) {
     );
   }
 
-  const fieldClass =
-    'w-full rounded-lg border border-line px-3.5 py-2.5 text-sm text-ink bg-white focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent transition-colors';
-
   return (
     <form
       onSubmit={handleSubmit}
       onFocus={handleStart}
-      className={`bg-white rounded-xl p-6 sm:p-7 border border-line space-y-4 ${className}`}
+      className={`bg-surface rounded-lg p-6 sm:p-7 border border-line space-y-4 ${className}`}
+      noValidate={false}
     >
       <div>
-        <label htmlFor="task" className="block text-sm font-medium text-ink mb-1.5">
-          Miben segíthetünk? <span className="text-accent">*</span>
+        <label htmlFor="task" className={labelClass}>
+          Miben segíthetünk? *
         </label>
         <select
           id="task"
@@ -176,8 +179,8 @@ export function ContactForm({ defaultTask, className = '' }: ContactFormProps) {
       </div>
 
       <div>
-        <label htmlFor="property" className="block text-sm font-medium text-ink mb-1.5">
-          Ingatlan <span className="text-accent">*</span>
+        <label htmlFor="property" className={labelClass}>
+          Ingatlan *
         </label>
         <select id="property" name="property" required className={fieldClass} defaultValue="">
           <option value="" disabled>
@@ -192,23 +195,16 @@ export function ContactForm({ defaultTask, className = '' }: ContactFormProps) {
       </div>
 
       <div>
-        <label htmlFor="location" className="block text-sm font-medium text-ink mb-1.5">
-          Település <span className="text-accent">*</span>
+        <label htmlFor="location" className={labelClass}>
+          Település *
         </label>
-        <input
-          type="text"
-          id="location"
-          name="location"
-          required
-          placeholder="Székesfehérvár"
-          className={fieldClass}
-        />
+        <input type="text" id="location" name="location" required placeholder="Székesfehérvár" className={fieldClass} />
       </div>
 
       {showExistingFields && (
         <>
           <div>
-            <label htmlFor="brand" className="block text-sm font-medium text-ink mb-1.5">
+            <label htmlFor="brand" className={labelClass}>
               Meglévő rendszer gyártója, ha ismert
             </label>
             <select id="brand" name="brand" className={fieldClass} defaultValue="Nem tudom">
@@ -220,7 +216,7 @@ export function ContactForm({ defaultTask, className = '' }: ContactFormProps) {
             </select>
           </div>
           <div>
-            <label htmlFor="camera_count" className="block text-sm font-medium text-ink mb-1.5">
+            <label htmlFor="camera_count" className={labelClass}>
               Jelenlegi kamerák száma, ha ismert
             </label>
             <input type="number" id="camera_count" name="camera_count" min={0} className={fieldClass} />
@@ -230,29 +226,29 @@ export function ContactForm({ defaultTask, className = '' }: ContactFormProps) {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label htmlFor="name" className="block text-sm font-medium text-ink mb-1.5">
-            Név <span className="text-accent">*</span>
+          <label htmlFor="name" className={labelClass}>
+            Név *
           </label>
-          <input type="text" id="name" name="name" required className={fieldClass} />
+          <input type="text" id="name" name="name" required className={fieldClass} autoComplete="name" />
         </div>
         <div>
-          <label htmlFor="phone" className="block text-sm font-medium text-ink mb-1.5">
-            Telefonszám <span className="text-accent">*</span>
+          <label htmlFor="phone" className={labelClass}>
+            Telefonszám *
           </label>
-          <input type="tel" id="phone" name="phone" required className={fieldClass} />
+          <input type="tel" id="phone" name="phone" required className={fieldClass} autoComplete="tel" />
         </div>
       </div>
 
       <div>
-        <label htmlFor="email" className="block text-sm font-medium text-ink mb-1.5">
+        <label htmlFor="email" className={labelClass}>
           E-mail
         </label>
-        <input type="email" id="email" name="email" className={fieldClass} />
+        <input type="email" id="email" name="email" className={fieldClass} autoComplete="email" />
       </div>
 
       <div>
-        <label htmlFor="message" className="block text-sm font-medium text-ink mb-1.5">
-          Rövid leírás <span className="text-accent">*</span>
+        <label htmlFor="message" className={labelClass}>
+          Rövid leírás *
         </label>
         <textarea id="message" name="message" rows={4} required className={`${fieldClass} resize-none`} />
       </div>
@@ -263,14 +259,14 @@ export function ContactForm({ defaultTask, className = '' }: ContactFormProps) {
           id="consent"
           name="consent"
           required
-          className="mt-1 w-4 h-4 rounded border-line text-accent focus:ring-accent/40"
+          className="mt-1 w-4 h-4 rounded border-line bg-bg text-accent focus:ring-accent"
         />
         <label htmlFor="consent" className="text-xs text-muted leading-relaxed">
           Hozzájárulok adataim kezeléséhez a kapcsolatfelvétel céljából (SIROTECH Kft.).{' '}
           <a href="/adatvedelem" className="text-accent hover:underline" target="_blank" rel="noopener noreferrer">
             Adatvédelmi tájékoztató
           </a>
-          <span className="text-accent"> *</span>
+          <span> *</span>
         </label>
       </div>
 
@@ -279,18 +275,14 @@ export function ContactForm({ defaultTask, className = '' }: ContactFormProps) {
       </p>
 
       {state === 'error' && (
-        <div className="rounded-lg bg-red-50 border border-red-200 px-4 py-3">
-          <p className="text-sm text-red-700">{errorMsg}</p>
+        <div className="rounded border border-line bg-panel px-4 py-3" role="alert">
+          <p className="text-sm text-ink">{errorMsg}</p>
         </div>
       )}
 
-      <button
-        type="submit"
-        disabled={state === 'submitting'}
-        className="w-full inline-flex items-center justify-center gap-2 bg-accent hover:bg-accent-hover disabled:opacity-60 text-white px-6 py-3.5 rounded-lg font-semibold text-base transition-colors"
-      >
+      <PrimaryButton type="submit" disabled={state === 'submitting'} className="w-full">
         {state === 'submitting' ? 'Küldés folyamatban...' : 'Ajánlatkérés elküldése'}
-      </button>
+      </PrimaryButton>
     </form>
   );
 }

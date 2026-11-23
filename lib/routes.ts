@@ -88,6 +88,20 @@ export const routeConfigs: RouteConfig[] = [
     description: 'Általános Szerződési Feltételek — Kamera Fehérvár (SIROTECH Kft.)',
     contentUpdatedAt: '2026-09-30',
   },
+  {
+    path: '/referenciak',
+    title: 'Kamerarendszer referenciák | Kamera Fehérvár',
+    description:
+      'Elvégzett kamerarendszer-projektek Székesfehérváron és Fejér vármegyében. Otthontól üzleten át ipari telephelyekig.',
+    contentUpdatedAt: '2026-11-23',
+  },
+  {
+    path: '/kalkulator',
+    title: 'Kamerarendszer igényfelmérés | Kamera Fehérvár',
+    description:
+      'Kamerarendszer igényfelmérés: ingatlan, terület, kameraszám és távoli elérés megadása ajánlatkéréshez Székesfehérváron.',
+    contentUpdatedAt: '2026-11-23',
+  },
 ];
 
 /** Old URLs → canonical (or home). Used by next.config redirects. */
@@ -107,10 +121,10 @@ export function getRouteByPath(path: string): RouteConfig | undefined {
 }
 
 export const navItems = [
-  { name: 'Telepítés', href: '/kamerarendszer-telepites' },
-  { name: 'Javítás', href: '/kamerarendszer-javitas' },
-  { name: 'Tervezés', href: '/kamerarendszer-tervezes' },
+  { name: 'Főoldal', href: '/' },
+  { name: 'Szolgáltatások', href: '/kamerarendszer-telepites' },
+  { name: 'Referenciák', href: '/referenciak' },
   { name: 'Családi ház', href: '/csaladi-haz-nyaralo' },
-  { name: 'Üzlet', href: '/uzlet-telephely' },
+  { name: 'Üzlet és telephely', href: '/uzlet-telephely' },
   { name: 'Kapcsolat', href: '/kapcsolat' },
 ];

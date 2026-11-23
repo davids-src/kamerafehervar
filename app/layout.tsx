@@ -1,13 +1,31 @@
 import './globals.css';
-import '@fontsource/source-sans-3/400.css';
-import '@fontsource/source-sans-3/500.css';
-import '@fontsource/source-sans-3/600.css';
-import '@fontsource/source-sans-3/700.css';
 import type { Metadata } from 'next';
+import { Space_Grotesk, Inter, JetBrains_Mono } from 'next/font/google';
 import Script from 'next/script';
 import { CookieBanner } from '@/components/CookieBanner';
 import { GA_MEASUREMENT_ID } from '@/lib/gtag';
 import { SITE_URL } from '@/lib/routes';
+
+const fontDisplay = Space_Grotesk({
+  subsets: ['latin', 'latin-ext'],
+  weight: ['500', '600', '700'],
+  variable: '--font-display',
+  display: 'swap',
+});
+
+const fontBody = Inter({
+  subsets: ['latin', 'latin-ext'],
+  weight: ['400', '500', '600'],
+  variable: '--font-body',
+  display: 'swap',
+});
+
+const fontMono = JetBrains_Mono({
+  subsets: ['latin', 'latin-ext'],
+  weight: ['400', '600'],
+  variable: '--font-mono',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: 'Kamerarendszer Székesfehérváron | Kamera Fehérvár',
@@ -91,7 +109,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const gaReady = GA_MEASUREMENT_ID && GA_MEASUREMENT_ID !== 'G-XXXXXXXXXX';
 
   return (
-    <html lang="hu">
+    <html lang="hu" className={`${fontDisplay.variable} ${fontBody.variable} ${fontMono.variable}`}>
       <head>
         <Script id="consent-mode" strategy="beforeInteractive">
           {`
@@ -124,13 +142,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </>
         )}
       </head>
-      <body className="font-sans antialiased">
+      <body className="font-body bg-bg text-ink antialiased">
         {children}
         <CookieBanner />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </body>
     </html>
   );

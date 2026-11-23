@@ -1,6 +1,8 @@
 'use client';
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import type { ReactNode } from 'react';
+import { easeOutExpo } from '@/lib/motion';
 
 type RevealProps = {
   children: ReactNode;
@@ -10,36 +12,50 @@ type RevealProps = {
 };
 
 export function Reveal({ children, className = '', delay = 0, as = 'div' }: RevealProps) {
-  const ref = useRef<HTMLElement>(null);
+  const reduce = useReducedMotion();
+  const Tag = motion[as];
 
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const target = entry.target as HTMLElement;
-            target.style.transitionDelay = `${delay}ms`;
-            target.classList.add('is-visible');
-            observer.unobserve(target);
-          }
-        });
-      },
-      { threshold: 0.15, rootMargin: '0px 0px -40px 0px' }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [delay]);
-
-  const Tag = as as keyof JSX.IntrinsicElements;
+  if (reduce) {
+    const StaticTag = as;
+    return <StaticTag className={className}>{children}</StaticTag>;
+  }
 
   return (
-    // @ts-expect-error – ref type varies by tag but is fine at runtime
-    <Tag ref={ref} className={`reveal ${className}`}>
+    <Tag
+      className={className}
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-80px' }}
+      transition={{ duration: 0.6, delay, ease: easeOutExpo }}
+    >
       {children}
     </Tag>
+  );
+}
+
+export function HeroReveal({
+  children,
+  className = '',
+  delay = 0,
+}: {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+}) {
+  const reduce = useReducedMotion();
+
+  if (reduce) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6, delay, ease: easeOutExpo }}
+    >
+      {children}
+    </motion.div>
   );
 }

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { SITE_URL } from '@/lib/routes';
 
 export interface BreadcrumbItem {
   name: string;
@@ -20,32 +21,26 @@ export function Breadcrumb({ items, className = '' }: BreadcrumbProps) {
       '@type': 'ListItem',
       position: index + 1,
       name: item.name,
-      item: item.url.startsWith('http') ? item.url : `https://kamerafehervar.hu${item.url}`,
+      item: item.url.startsWith('http') ? item.url : `${SITE_URL}${item.url}`,
     })),
   };
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      <nav aria-label="Breadcrumb" className={`text-xs sm:text-sm text-ink/60 ${className}`}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <nav aria-label="Breadcrumb" className={`text-xs sm:text-sm text-muted ${className}`}>
         <ol className="flex flex-wrap items-center gap-1.5">
           {fullItems.map((item, index) => {
             const isLast = index === fullItems.length - 1;
             return (
-              <li key={item.url} className="flex items-center gap-1.5">
-                {index > 0 && <span className="text-ink/30 select-none">/</span>}
+              <li key={`${item.url}-${item.name}`} className="flex items-center gap-1.5">
+                {index > 0 && <span className="text-line select-none">/</span>}
                 {isLast ? (
-                  <span className="font-medium text-navy truncate max-w-[200px] sm:max-w-none" aria-current="page">
+                  <span className="font-medium text-ink truncate max-w-[200px] sm:max-w-none" aria-current="page">
                     {item.name}
                   </span>
                 ) : (
-                  <Link
-                    href={item.url}
-                    className="hover:text-accent transition-colors underline-offset-2 hover:underline"
-                  >
+                  <Link href={item.url} className="hover:text-accent transition-colors underline-offset-2 hover:underline">
                     {item.name}
                   </Link>
                 )}

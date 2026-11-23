@@ -1,6 +1,6 @@
 'use client';
 
-import { PhoneIcon } from './icons';
+import { Phone } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { trackPhoneClick, trackCtaClick } from '@/lib/gtag';
@@ -22,13 +22,13 @@ export function MobileCallBar() {
         visible ? 'translate-y-0' : 'translate-y-full'
       }`}
     >
-      <div className="flex shadow-[0_-4px_20px_rgba(0,0,0,0.12)]">
+      <div className="flex border-t border-line shadow-[0_-8px_24px_rgba(0,0,0,0.4)]">
         <a
           href={PHONE_HREF}
           onClick={() => trackPhoneClick('mobile_call_bar')}
-          className="flex-1 flex items-center justify-center gap-2 bg-navy text-white py-4 font-semibold text-base active:bg-navy-secondary"
+          className="flex-1 flex items-center justify-center gap-2 bg-panel text-ink py-4 font-semibold text-base active:bg-surface"
         >
-          <PhoneIcon className="w-5 h-5" />
+          <Phone className="w-5 h-5 text-accent" aria-hidden="true" />
           Hívás
         </a>
         <Link

@@ -60,3 +60,37 @@ export function trackFormError(reason?: string) {
     reason: reason || 'unknown',
   });
 }
+
+export function trackReferenceFilter(category: string) {
+  trackEvent('reference_filter', {
+    category,
+    page_path: typeof window !== 'undefined' ? window.location.pathname : '',
+  });
+}
+
+export function trackConfiguratorStart() {
+  trackEvent('configurator_start', {
+    page_path: typeof window !== 'undefined' ? window.location.pathname : '',
+  });
+}
+
+export function trackConfiguratorStep(step: number) {
+  trackEvent('configurator_step', {
+    step,
+    page_path: typeof window !== 'undefined' ? window.location.pathname : '',
+  });
+}
+
+export function trackConfiguratorComplete() {
+  trackEvent('configurator_complete', {
+    page_path: typeof window !== 'undefined' ? window.location.pathname : '',
+  });
+}
+
+export function trackConfiguratorLead(task: string) {
+  trackEvent('configurator_lead', {
+    task,
+    page_path: typeof window !== 'undefined' ? window.location.pathname : '',
+  });
+  trackGenerateLead({ task });
+}

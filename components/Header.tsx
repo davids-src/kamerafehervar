@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { Menu, Phone, X } from 'lucide-react';
 import { Logo } from './Logo';
-import { PhoneIcon } from './icons';
 import { trackPhoneClick, trackCtaClick } from '@/lib/gtag';
 import { navItems, PHONE_DISPLAY, PHONE_HREF } from '@/lib/routes';
 
@@ -11,14 +11,14 @@ export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-line">
-      <div className="max-w-content mx-auto px-4 sm:px-6 py-3">
-        <div className="flex items-center justify-between gap-4">
+    <header className="fixed top-0 left-0 right-0 z-50 h-16 border-b border-line/60 bg-[#0A0A0C]/85 backdrop-blur-xl">
+      <div className="max-w-site mx-auto px-6 h-full">
+        <div className="flex items-center justify-between gap-4 h-full">
           <Logo />
 
-          <nav className="hidden lg:flex items-center gap-5 text-sm font-medium text-ink/80">
+          <nav className="hidden lg:flex items-center gap-5 text-sm text-muted">
             {navItems.map((item) => (
-              <Link key={item.href} href={item.href} className="hover:text-accent transition-colors py-1">
+              <Link key={item.href} href={item.href} className="hover:text-ink transition-colors duration-150 py-1 whitespace-nowrap">
                 {item.name}
               </Link>
             ))}
@@ -28,43 +28,40 @@ export function Header() {
             <a
               href={PHONE_HREF}
               onClick={() => trackPhoneClick('header')}
-              className="hidden sm:inline-flex items-center gap-2 font-semibold text-sm text-navy hover:text-accent transition-colors"
+              className="hidden xl:inline-flex items-center gap-2 font-medium text-sm text-ink hover:text-accent transition-colors duration-150"
             >
-              <PhoneIcon className="w-4 h-4 text-accent" />
+              <Phone className="w-4 h-4 text-accent" aria-hidden="true" />
               {PHONE_DISPLAY}
             </a>
             <Link
               href="/kapcsolat"
               onClick={() => trackCtaClick('header', 'Ajánlatot kérek')}
-              className="inline-flex items-center bg-accent hover:bg-accent-hover text-white px-4 py-2 rounded-lg font-semibold text-xs sm:text-sm transition-colors"
+              className="inline-flex items-center bg-accent hover:bg-accent-hover text-white px-4 py-2 rounded-[4px] font-semibold text-xs sm:text-sm transition-transform duration-150 hover:scale-[1.02] shadow-[0_0_28px_-14px_#1A6BE8]"
             >
               Ajánlatot kérek
             </Link>
 
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 rounded-lg text-navy hover:bg-mist transition-colors"
-              aria-label="Menü megnyitása"
+              className="lg:hidden p-2 rounded text-ink hover:bg-surface transition-colors"
+              aria-expanded={mobileMenuOpen}
+              aria-label={mobileMenuOpen ? 'Menü bezárása' : 'Menü megnyitása'}
             >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                {mobileMenuOpen ? (
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                ) : (
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                )}
-              </svg>
+              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
           </div>
         </div>
+      </div>
 
-        {mobileMenuOpen && (
-          <div className="lg:hidden mt-3 pt-3 border-t border-line space-y-1 pb-2 animate-fade-in">
+      {mobileMenuOpen && (
+        <div className="lg:hidden bg-panel border-t border-line">
+          <div className="max-w-site mx-auto px-6 py-4 space-y-1">
             {navItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2 text-sm font-medium text-navy hover:bg-mist rounded-lg transition-colors"
+                className="block px-3 py-2.5 text-sm font-medium text-ink hover:bg-surface rounded transition-colors"
               >
                 {item.name}
               </Link>
@@ -75,14 +72,14 @@ export function Header() {
                 trackPhoneClick('header_mobile_menu');
                 setMobileMenuOpen(false);
               }}
-              className="flex items-center gap-2 px-3 py-2 text-sm font-semibold text-accent hover:bg-mist rounded-lg"
+              className="flex items-center gap-2 px-3 py-2.5 text-sm font-semibold text-accent hover:bg-surface rounded"
             >
-              <PhoneIcon className="w-4 h-4" />
+              <Phone className="w-4 h-4" aria-hidden="true" />
               Hívás: {PHONE_DISPLAY}
             </a>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </header>
   );
 }

@@ -6,7 +6,7 @@ interface LogoProps {
   variant?: 'dark' | 'light';
 }
 
-export function Logo({ className = '', variant = 'dark' }: LogoProps) {
+export function Logo({ className = '' }: LogoProps) {
   return (
     <Link href="/" className={`inline-flex items-center group ${className}`} aria-label="Kamera Fehérvár főoldal">
       <Image
@@ -14,9 +14,7 @@ export function Logo({ className = '', variant = 'dark' }: LogoProps) {
         alt="Kamera Fehérvár"
         width={220}
         height={55}
-        className={`h-9 sm:h-11 w-auto object-contain transition-transform group-hover:scale-105 ${
-          variant === 'light' ? 'brightness-0 invert opacity-95' : ''
-        }`}
+        className="h-8 sm:h-9 w-auto object-contain transition-transform duration-150 group-hover:scale-[1.02]"
         priority
       />
     </Link>
