@@ -14,10 +14,12 @@ const serviceLinks = [
 ];
 
 const infoLinks = [
+  { name: 'Árak és munkadíjak', href: '/arak' },
+  { name: 'Kalkulátor / igényfelmérés', href: '/kalkulator' },
   { name: 'Referenciák', href: '/referenciak' },
-  { name: 'Igényfelmérés', href: '/kalkulator' },
   { name: 'Kapcsolat', href: '/kapcsolat' },
-  { name: 'Adatvédelem', href: '/adatvedelem' },
+  { name: 'Impresszum', href: '/impresszum' },
+  { name: 'Adatkezelési tájékoztató', href: '/adatkezeles' },
   { name: 'ÁSZF', href: '/aszf' },
 ];
 
@@ -31,7 +33,7 @@ export function Footer() {
             <p className="text-sm text-muted leading-[1.7]">
               Kamerarendszer tervezés, telepítés, bővítés és javítás Székesfehérváron és Fejér vármegyében.
             </p>
-            <p className="text-sm text-silver">SIROTECH Kft.</p>
+            <p className="text-sm text-silver font-medium">SIROTECH Kft.</p>
             <div className="space-y-1 text-sm text-muted">
               <p>
                 <a
@@ -85,8 +87,11 @@ export function Footer() {
             07-09-037603
           </p>
           <div className="flex flex-wrap gap-4 text-xs text-muted">
-            <Link href="/adatvedelem" className="hover:text-ink transition-colors">
-              Adatvédelmi tájékoztató
+            <Link href="/impresszum" className="hover:text-ink transition-colors">
+              Impresszum
+            </Link>
+            <Link href="/adatkezeles" className="hover:text-ink transition-colors">
+              Adatkezelési tájékoztató
             </Link>
             <Link href="/aszf" className="hover:text-ink transition-colors">
               Általános Szerződési Feltételek

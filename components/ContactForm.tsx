@@ -55,10 +55,16 @@ const labelClass = 'block label text-silver mb-2';
 export function ContactForm({ defaultTask, className = '' }: { defaultTask?: TaskOption; className?: string }) {
   const searchParams = useSearchParams();
   const initialTask = defaultTask ?? taskFromTipus(searchParams.get('tipus'));
+  const prefilledService = searchParams.get('szolgaltatas') || '';
+  const prefilledCameraCount = searchParams.get('kameraszam') || '';
 
   const [state, setState] = useState<FormState>('idle');
   const [errorMsg, setErrorMsg] = useState('');
   const [task, setTask] = useState<TaskOption>(initialTask);
+  const [cameraCount, setCameraCount] = useState(prefilledCameraCount);
+  const [messageText, setMessageText] = useState(
+    prefilledService ? `Kiválasztott szolgáltatás: ${prefilledService}\n` : ''
+  );
   const [hasStarted, setHasStarted] = useState(false);
   const submittingRef = useRef(false);
 
@@ -66,9 +72,18 @@ export function ContactForm({ defaultTask, className = '' }: { defaultTask?: Tas
     if (!defaultTask) {
       setTask(taskFromTipus(searchParams.get('tipus')));
     }
+    const cam = searchParams.get('kameraszam');
+    if (cam) {
+      setCameraCount(cam);
+    }
+    const srv = searchParams.get('szolgaltatas');
+    if (srv) {
+      setMessageText((prev) => (prev ? prev : `Kiválasztott szolgáltatás: ${srv}\n`));
+    }
   }, [searchParams, defaultTask]);
 
   const showExistingFields = EXISTING_TASKS.includes(task);
+  const showCameraCountField = showExistingFields || Boolean(prefilledCameraCount);
 
   const handleStart = () => {
     if (!hasStarted) {
@@ -93,11 +108,11 @@ export function ContactForm({ defaultTask, className = '' }: { defaultTask?: Tas
       property: propertyVal,
       location: locationVal,
       brand: showExistingFields ? formData.get('brand') : undefined,
-      camera_count: showExistingFields ? formData.get('camera_count') : undefined,
+      camera_count: showCameraCountField ? cameraCount || formData.get('camera_count') : undefined,
       name: formData.get('name'),
       phone: formData.get('phone'),
       email: formData.get('email'),
-      message: formData.get('message'),
+      message: messageText || formData.get('message'),
       consent: formData.get('consent'),
     };
 
@@ -120,6 +135,8 @@ export function ContactForm({ defaultTask, className = '' }: { defaultTask?: Tas
       });
 
       setState('success');
+      setMessageText('');
+      setCameraCount('');
       (e.target as HTMLFormElement).reset();
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Ismeretlen hiba.';
@@ -159,6 +176,13 @@ export function ContactForm({ defaultTask, className = '' }: { defaultTask?: Tas
       className={`bg-surface rounded-lg p-6 sm:p-7 border border-line space-y-4 ${className}`}
       noValidate={false}
     >
+      {prefilledService && (
+        <div className="rounded border border-accent/35 bg-accent/10 px-4 py-2.5 text-xs text-silver">
+          Előtöltött tétel: <strong className="text-ink">{prefilledService}</strong>
+          {prefilledCameraCount ? ` (${prefilledCameraCount} kamera)` : ''}
+        </div>
+      )}
+
       <div>
         <label htmlFor="task" className={labelClass}>
           Miben segíthetünk? *
@@ -202,26 +226,35 @@ export function ContactForm({ defaultTask, className = '' }: { defaultTask?: Tas
       </div>
 
       {showExistingFields && (
-        <>
-          <div>
-            <label htmlFor="brand" className={labelClass}>
-              Meglévő rendszer gyártója, ha ismert
-            </label>
-            <select id="brand" name="brand" className={fieldClass} defaultValue="Nem tudom">
-              {BRAND_OPTIONS.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="camera_count" className={labelClass}>
-              Jelenlegi kamerák száma, ha ismert
-            </label>
-            <input type="number" id="camera_count" name="camera_count" min={0} className={fieldClass} />
-          </div>
-        </>
+        <div>
+          <label htmlFor="brand" className={labelClass}>
+            Meglévő rendszer gyártója, ha ismert
+          </label>
+          <select id="brand" name="brand" className={fieldClass} defaultValue="Nem tudom">
+            {BRAND_OPTIONS.map((opt) => (
+              <option key={opt} value={opt}>
+                {opt}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      {showCameraCountField && (
+        <div>
+          <label htmlFor="camera_count" className={labelClass}>
+            {showExistingFields ? 'Jelenlegi kamerák száma, ha ismert' : 'Tervezett kamerák száma'}
+          </label>
+          <input
+            type="number"
+            id="camera_count"
+            name="camera_count"
+            min={0}
+            value={cameraCount}
+            onChange={(e) => setCameraCount(e.target.value)}
+            className={fieldClass}
+          />
+        </div>
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -250,7 +283,15 @@ export function ContactForm({ defaultTask, className = '' }: { defaultTask?: Tas
         <label htmlFor="message" className={labelClass}>
           Rövid leírás *
         </label>
-        <textarea id="message" name="message" rows={4} required className={`${fieldClass} resize-none`} />
+        <textarea
+          id="message"
+          name="message"
+          rows={4}
+          required
+          value={messageText}
+          onChange={(e) => setMessageText(e.target.value)}
+          className={`${fieldClass} resize-none`}
+        />
       </div>
 
       <div className="flex items-start gap-2.5 pt-1">
@@ -263,8 +304,8 @@ export function ContactForm({ defaultTask, className = '' }: { defaultTask?: Tas
         />
         <label htmlFor="consent" className="text-xs text-muted leading-relaxed">
           Hozzájárulok adataim kezeléséhez a kapcsolatfelvétel céljából (SIROTECH Kft.).{' '}
-          <a href="/adatvedelem" className="text-accent hover:underline" target="_blank" rel="noopener noreferrer">
-            Adatvédelmi tájékoztató
+          <a href="/adatkezeles" className="text-accent hover:underline" target="_blank" rel="noopener noreferrer">
+            Adatkezelési tájékoztató
           </a>
           <span> *</span>
         </label>

@@ -10,7 +10,7 @@ export function Logo({ className = '' }: LogoProps) {
   return (
     <Link href="/" className={`inline-flex items-center group ${className}`} aria-label="Kamera Fehérvár főoldal">
       <Image
-        src="/kamerafehervar_logo_new.png"
+        src="/kamerafehervar_logo_new_new.png"
         alt="Kamera Fehérvár"
         width={220}
         height={55}

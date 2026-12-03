@@ -6,12 +6,10 @@ import {
   Building2,
   Camera,
   CheckCircle2,
-  ClipboardList,
-  Eye,
   Home,
-  Moon,
-  Search,
-  Shield,
+  MapPin,
+  Phone,
+  ShieldCheck,
   Store,
   Sun,
   Wrench,
@@ -28,121 +26,120 @@ import { FaqAccordion } from '@/components/FaqAccordion';
 import { ReferenceCard } from '@/components/ReferenceCard';
 import { FAQ_ITEMS } from '@/lib/faq';
 import { REFERENCE_PROJECTS } from '@/lib/references';
+import { PHONE_DISPLAY, PHONE_HREF } from '@/lib/routes';
+import {
+  MATERIALS_DISCLAIMER,
+  VAT_LABEL,
+  buildQuoteHref,
+  formatPricingDisplay,
+  getFeaturedPricingItems,
+  getPriceTypeLabel,
+} from '@/lib/pricing-data';
 
 export const metadata: Metadata = {
-  title: 'Kamerarendszer Székesfehérváron | Kamera Fehérvár',
+  title: 'Kamerarendszer telepítés Székesfehérváron | Kamera Fehérvár',
   description:
-    'Kamerarendszer tervezés, telepítés, bővítés és javítás Székesfehérváron. Családi ház, nyaraló, üzlet és telephely.',
+    'Kamerarendszer tervezés, telepítés, bővítés és javítás Székesfehérváron és Fejér vármegyében. Fix munkadíjak, tételes ajánlat családi házhoz, nyaralóhoz, üzlethez és telephelyhez.',
   alternates: { canonical: '/' },
   openGraph: {
-    title: 'Kamerarendszer Székesfehérváron | Kamera Fehérvár',
+    title: 'Kamerarendszer telepítés Székesfehérváron | Kamera Fehérvár',
     description:
-      'Kamerarendszer tervezés, telepítés, bővítés és javítás Székesfehérváron. Családi ház, nyaraló, üzlet és telephely.',
+      'Kamerarendszer tervezés, telepítés, bővítés és javítás Székesfehérváron és Fejér vármegyében. Fix munkadíjak, tételes ajánlat.',
   },
 };
-
-const benefits = [
-  {
-    title: 'Távoli rálátás',
-    text: 'A rendszer és az internetkapcsolat képességeitől függően telefonról vagy számítógépről is ellenőrizhető a kamerakép.',
-    icon: Eye,
-  },
-  {
-    title: 'Visszakereshető események',
-    text: 'A rögzített felvétel a megfelelő jogosultsággal és a rendszer beállításai szerint visszakereshető.',
-    icon: Search,
-  },
-  {
-    title: 'Éjszakai megfigyelés',
-    text: 'A megfelelő kamerával és elhelyezéssel gyenge fényviszonyok között is használható képet lehet elérni.',
-    icon: Moon,
-  },
-  {
-    title: 'Látható védelmi eszköz',
-    text: 'A kamera jelenléte visszatartó hatású lehet, de bűncselekmény megelőzésére vagy megakadályozására nem adható garancia.',
-    icon: Shield,
-  },
-];
 
 const useCases = [
   {
     title: 'Családi ház',
-    text: 'Bejárat, kapu, udvar vagy más indokolt terület megfigyelése a helyszín adottságai szerint.',
+    text: 'Bejárat, kapu, udvar és gépjárműbeálló megfigyelése a helyszín adottságai szerint, rendezett kábelezéssel.',
     href: '/csaladi-haz-nyaralo',
     icon: Home,
   },
   {
     title: 'Nyaraló',
-    text: 'Távol lévő ingatlan ellenőrzése, amennyiben a hálózati és rendszerfeltételek adottak.',
+    text: 'Távol lévő ingatlan ellenőrzése telefonról vagy számítógépről, amennyiben a hálózati feltételek adottak.',
     href: '/csaladi-haz-nyaralo',
     icon: Sun,
   },
   {
     title: 'Üzlet',
-    text: 'Bejárat, vásárlótér vagy üzemi terület kamerás megfigyelése a jogszerű használat feltételeinek figyelembevételével.',
+    text: 'Bejárat, eladótér és kasszazóna kamerás megfigyelése a jogszerű használat feltételeinek figyelembevételével.',
     href: '/uzlet-telephely',
     icon: Store,
   },
   {
-    title: 'Telephely',
-    text: 'Kültéri és beltéri területek kamerás lefedése az adott helyszínhez igazítva.',
+    title: 'Társasház és telephely',
+    text: 'Kültéri és beltéri területek, parkolók, raktárak és közös terek egyedi fix ajánlat alapján méretezett lefedése.',
     href: '/uzlet-telephely',
     icon: Building2,
   },
 ];
 
-const services = [
+const processSteps = [
   {
-    title: 'Tervezés',
-    text: 'A kamerák helyét, látómezőjét, rögzítési igényét és a hálózati feltételeket a helyszín alapján tervezzük meg.',
-    href: '/kamerarendszer-tervezes',
-    icon: ClipboardList,
+    step: '01',
+    title: 'Ajánlatkérés',
+    text: 'Megadja a helyszínt, az ingatlan típusát és a feladatot (új telepítés, bővítés vagy javítás).',
   },
   {
+    step: '02',
+    title: 'Helyszíni felmérés',
+    text: 'Egyeztetjük a kamerák pontos helyét, látómezejét, a kábelnyomvonalat és a hálózati feltételeket.',
+  },
+  {
+    step: '03',
+    title: 'Tételes ajánlat',
+    text: 'Átlátható ajánlatot adunk: külön szerepel a fix munkadíj, valamint a kamerák, NVR, HDD és anyagok.',
+  },
+  {
+    step: '04',
     title: 'Kivitelezés',
-    text: 'Kábelezés, kamera és rögzítő telepítése, hálózati beállítás, próba és átadás.',
-    href: '/kamerarendszer-telepites',
-    icon: Camera,
+    text: 'Szakszerű kábelezés, kamera- és rögzítőtelepítés, hálózati és mobilos elérés beállítása.',
   },
   {
-    title: 'Javítás',
-    text: 'Nincs kép, hibás kamera, rögzítési vagy elérési probléma esetén először azonosítjuk a rendszert és a hiba körét.',
-    href: '/kamerarendszer-javitas',
-    icon: Wrench,
+    step: '05',
+    title: 'Átadás és próba',
+    text: 'Közös kép- és rögzítési próba, kezelési tájékoztató és hivatalos áfás számlázás.',
+  },
+];
+
+const postInquirySteps = [
+  {
+    title: '1. Gyors visszahívás és előzetes egyeztetés',
+    text: 'Átnézzük az elküldött igényt, és telefonon egyeztetjük a helyszín alapadatait, valamint a lehetséges megoldásokat.',
   },
   {
-    title: 'Bővítés',
-    text: 'Új kamera vagy rögzítési kapacitás hozzáadása előtt ellenőrizzük a meglévő rendszer kompatibilitását.',
-    href: '/kamerarendszer-javitas',
-    icon: ArrowRight,
+    title: '2. Helyszíni szemle vagy kompatibilitás-vizsgálat',
+    text: 'Új rendszernél megtervezzük a kamerakiosztást és a kábelutat; javításnál vagy bővítésnél azonosítjuk a meglévő eszközöket.',
   },
   {
-    title: 'Karbantartás',
-    text: 'A rendszer állapotának, képének, rögzítésének és szükséges beállításainak egyeztetett ellenőrzése.',
-    href: '/kapcsolat?tipus=karbantartas',
-    icon: CheckCircle2,
+    title: '3. Írásos, tételes ajánlat elfogadás utáni indulással',
+    text: 'Munkát csak előzetesen elfogadott, tételes ajánlat alapján végzünk – rejtett költségek és meglepetések nélkül.',
   },
 ];
 
 export default function HomePage() {
+  const featuredPrices = getFeaturedPricingItems();
+
   return (
     <SiteShell>
-      <section className="relative overflow-hidden bg-bg pt-16 pb-20 lg:pt-24 lg:pb-28">
+      {/* 1. HERO */}
+      <section className="relative overflow-hidden bg-bg pt-14 pb-16 lg:pt-24 lg:pb-24">
         <div className="hero-grid absolute inset-0 pointer-events-none" aria-hidden="true" />
         <div
-          className="absolute left-0 top-0 w-[520px] h-[420px] pointer-events-none"
+          className="absolute left-0 top-0 w-[540px] h-[440px] pointer-events-none"
           aria-hidden="true"
-          style={{ background: 'radial-gradient(ellipse at 20% 20%, rgba(26,107,232,0.16) 0%, transparent 70%)' }}
+          style={{ background: 'radial-gradient(ellipse at 20% 20%, rgba(26,107,232,0.18) 0%, transparent 70%)' }}
         />
-        <div className="relative max-w-site mx-auto px-6 grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+        <div className="relative max-w-site mx-auto px-6 grid lg:grid-cols-2 gap-10 lg:gap-14 items-center">
           <HeroReveal>
-            <span className="eyebrow-chip">Kamerarendszerek · tervezés · kivitelezés</span>
-            <h1 className="font-display mt-6 text-[36px] sm:text-[48px] lg:text-[60px] font-bold text-ink tracking-[-0.04em] leading-[1.05]">
-              Kamerarendszer Székesfehérváron – tervezés, telepítés és javítás.
+            <span className="eyebrow-chip">Székesfehérvár · Fejér vármegye · Fix munkadíjak</span>
+            <h1 className="font-display mt-5 text-[32px] sm:text-[44px] lg:text-[52px] font-bold text-ink tracking-[-0.03em] leading-[1.08]">
+              Kamerarendszer telepítés Székesfehérváron – tervezés, kivitelezés és javítás
             </h1>
             <p className="mt-5 text-base sm:text-lg text-muted leading-[1.7] max-w-xl">
-              Családi házhoz, nyaralóhoz, üzlethez vagy telephelyhez. Új rendszert építünk, meglévőt bővítünk, és
-              hibával is kereshet.
+              Kamerarendszert építünk családi házakhoz, nyaralókhoz, üzletekhez, társasházakhoz és telephelyekhez. A
+              helyszínhez igazítjuk a kamerák elhelyezését, a kábelezést, a rögzítést és a távoli elérést.
             </p>
             <div className="mt-8 flex flex-col sm:flex-row gap-3">
               <PrimaryButton href="/kapcsolat?tipus=uj" location="hero" label="Ajánlatot kérek">
@@ -153,12 +150,29 @@ export default function HomePage() {
                 Kamerát javíttatnék
               </SecondaryButton>
             </div>
+            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-muted">
+              <a
+                href={PHONE_HREF}
+                className="inline-flex items-center gap-1.5 text-silver hover:text-accent transition-colors font-medium"
+              >
+                <Phone size={14} className="text-accent" aria-hidden="true" />
+                {PHONE_DISPLAY}
+              </a>
+              <Link href="/arak" className="inline-flex items-center gap-1 text-accent hover:underline font-medium">
+                Fix munkadíjak megtekintése
+                <ArrowRight size={13} aria-hidden="true" />
+              </Link>
+              <Link href="/kalkulator" className="hover:text-ink transition-colors">
+                Munkadíj-kalkulátor
+              </Link>
+            </div>
           </HeroReveal>
-          <HeroReveal delay={0.12}>
-            <div className="relative aspect-[4/3] rounded-lg border border-line overflow-hidden bg-surface">
+
+          <HeroReveal delay={0.1}>
+            <div className="relative aspect-[4/3] rounded-lg border border-line overflow-hidden bg-surface shadow-[0_20px_50px_-20px_rgba(0,0,0,0.75)]">
               <Image
                 src="/kep_kezdolapra.png"
-                alt="Kamerarendszer tervezés és telepítés – kamera, kábelezés és rögzítés"
+                alt="Kamerarendszer tervezés és telepítés Székesfehérváron – kültéri kamera, kábelezés és NVR rögzítés"
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 620px"
@@ -166,8 +180,12 @@ export default function HomePage() {
               />
               <div
                 className="absolute inset-0 pointer-events-none"
-                style={{ background: 'linear-gradient(to top, rgba(10,10,12,0.55), rgba(10,10,12,0.08) 45%)' }}
+                style={{ background: 'linear-gradient(to top, rgba(11,13,18,0.65), rgba(11,13,18,0.08) 45%)' }}
               />
+              <div className="absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 rounded bg-[#0B0D12]/85 backdrop-blur-md border border-line/80 px-4 py-2.5 text-xs">
+                <span className="text-ink font-medium">Hikvision · Dahua · VideoSec</span>
+                <span className="text-accent font-mono uppercase tracking-wider">{VAT_LABEL}</span>
+              </div>
             </div>
           </HeroReveal>
         </div>
@@ -176,88 +194,41 @@ export default function HomePage() {
       <TrustStrip
         items={[
           'Székesfehérvár és Fejér vármegye',
-          'Otthontól ipari telephelyig',
-          'Tervezés, telepítés és javítás',
+          'Átlátható, fix díjas munkadíjak (27% ÁFA)',
+          'Kizárólag kamerarendszerekre szakosodva',
         ]}
       />
 
-      <section className="py-28 bg-bg">
+      {/* 2. LAKOSSÁGI ÉS ÜZLETI FELHASZNÁLÁSI TERÜLETEK */}
+      <section className="py-20 lg:py-24 bg-bg">
         <div className="max-w-site mx-auto px-6">
           <Reveal>
-            <SectionHeading title="Új rendszer vagy meglévővel van probléma?" />
-          </Reveal>
-          <div className="mt-10 grid md:grid-cols-2 gap-6">
-            <Reveal delay={0.06}>
-              <article className="surface-card h-full hover:scale-[1.02]">
-                <h3 className="font-display text-xl font-semibold text-ink mb-3">Új kamerarendszer</h3>
-                <p className="text-muted leading-[1.7] mb-6">
-                  Tervezés, eszközválasztás, kábelezés, telepítés, rögzítés és átadás.
-                </p>
-                <PrimaryButton href="/kapcsolat?tipus=uj" location="intent_split" label="Új rendszert szeretnék">
-                  Új rendszert szeretnék
-                  <ArrowRight size={16} aria-hidden="true" />
-                </PrimaryButton>
-              </article>
-            </Reveal>
-            <Reveal delay={0.12}>
-              <article className="surface-card h-full hover:scale-[1.02]">
-                <h3 className="font-display text-xl font-semibold text-ink mb-3">Meglévő kamerarendszer</h3>
-                <p className="text-muted leading-[1.7] mb-6">
-                  Nincs kép, hibás egy kamera, nem működik a rögzítés, távoli elérés vagy bővíteni szeretné a
-                  rendszert.
-                </p>
-                <SecondaryButton
-                  href="/kapcsolat?tipus=javitas"
-                  location="intent_split"
-                  label="Javítást / bővítést kérek"
-                >
-                  Javítást / bővítést kérek
-                </SecondaryButton>
-              </article>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      <section className="py-28 bg-bg border-t border-line/50">
-        <div className="max-w-site mx-auto px-6">
-          <Reveal>
-            <SectionHeading title="Mire használható egy jól megtervezett kamerarendszer?" />
-          </Reveal>
-          <div className="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {benefits.map((item, index) => {
-              const Icon = item.icon;
-              return (
-                <Reveal key={item.title} delay={index * 0.06}>
-                  <article className="surface-card h-full hover:scale-[1.02]">
-                    <Icon className="w-5 h-5 text-accent mb-4" strokeWidth={1.5} aria-hidden="true" />
-                    <h3 className="font-display font-semibold text-ink mb-2">{item.title}</h3>
-                    <p className="text-sm text-muted leading-[1.7]">{item.text}</p>
-                  </article>
-                </Reveal>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      <section className="py-28 bg-bg border-t border-line/50">
-        <div className="max-w-site mx-auto px-6">
-          <Reveal>
-            <SectionHeading title="Kamerarendszerek különböző környezetekhez" />
+            <SectionHeading
+              eyebrow="Felhasználási területek"
+              title="Lakossági és üzleti kamerarendszerek"
+              description="Minden helyszín más: a megfigyelendő zónák, a fényviszonyok és a kábelezési lehetőségek alapján tervezzük meg a rendszert."
+            />
           </Reveal>
           <div className="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {useCases.map((item, index) => {
               const Icon = item.icon;
               return (
-                <Reveal key={item.title} delay={index * 0.06}>
-                  <Link href={item.href} className="surface-card h-full block hover:scale-[1.02] group">
-                    <Icon className="w-5 h-5 text-accent mb-4" strokeWidth={1.5} aria-hidden="true" />
-                    <h3 className="font-display font-semibold text-ink mb-2">{item.title}</h3>
-                    <p className="text-sm text-muted leading-[1.7] mb-4">{item.text}</p>
-                    <span className="text-sm text-accent inline-flex items-center gap-1">
+                <Reveal key={item.title} delay={index * 0.05}>
+                  <Link href={item.href} className="surface-card h-full flex flex-col justify-between group">
+                    <div>
+                      <div className="w-10 h-10 rounded bg-panel border border-line flex items-center justify-center mb-4">
+                        <Icon className="w-5 h-5 text-accent" strokeWidth={1.6} aria-hidden="true" />
+                      </div>
+                      <h3 className="font-display font-semibold text-lg text-ink mb-2">{item.title}</h3>
+                      <p className="text-sm text-muted leading-[1.7] mb-4">{item.text}</p>
+                    </div>
+                    <span className="text-sm text-accent inline-flex items-center gap-1 font-medium">
                       Részletek
-                      <ArrowRight size={14} className="transition-transform duration-150 group-hover:translate-x-1" />
+                      <ArrowRight
+                        size={14}
+                        className="transition-transform duration-150 group-hover:translate-x-1"
+                        aria-hidden="true"
+                      />
                     </span>
                   </Link>
                 </Reveal>
@@ -267,94 +238,164 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="py-28 bg-bg border-t border-line/50">
+      {/* 3. ÚJ KAMERARENDSZER VAGY MEGLÉVŐ RENDSZER HIBÁJA? */}
+      <section className="py-20 lg:py-24 bg-surface border-y border-line">
         <div className="max-w-site mx-auto px-6">
           <Reveal>
-            <SectionHeading title="A teljes kamerás feladattal kereshet." />
+            <SectionHeading
+              eyebrow="Hogyan segíthetünk?"
+              title="Új kamerarendszer vagy meglévő rendszer hibája?"
+            />
           </Reveal>
-          <div className="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {services.map((item, index) => {
-              const Icon = item.icon;
-              return (
-                <Reveal key={item.title} delay={index * 0.06}>
-                  <Link href={item.href} className="surface-card h-full block hover:scale-[1.02] group">
-                    <Icon className="w-5 h-5 text-accent mb-4" strokeWidth={1.5} aria-hidden="true" />
-                    <h3 className="font-display font-semibold text-ink mb-2">{item.title}</h3>
-                    <p className="text-sm text-muted leading-[1.7]">{item.text}</p>
-                  </Link>
-                </Reveal>
-              );
-            })}
+          <div className="mt-10 grid md:grid-cols-2 gap-6">
+            <Reveal delay={0.05}>
+              <article className="card-elevated p-7 sm:p-8 h-full flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="w-10 h-10 rounded bg-accent/15 border border-accent/30 flex items-center justify-center">
+                      <Camera className="w-5 h-5 text-accent" aria-hidden="true" />
+                    </div>
+                    <span className="label text-accent">Tervezés és kivitelezés</span>
+                  </div>
+                  <h3 className="font-display text-2xl font-semibold text-ink mb-3">Új kamerarendszer telepítése</h3>
+                  <p className="text-muted leading-[1.7] mb-6">
+                    Tervezés, kamerakiosztás, kábelnyomvonal kiépítés, NVR rögzítő és mobilos távoli elérés
+                    beállítása, közös próba és átadás.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-3">
+                  <PrimaryButton href="/kapcsolat?tipus=uj" location="intent_split" label="Ajánlatot kérek">
+                    Ajánlatot kérek
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </PrimaryButton>
+                  <SecondaryButton href="/kamerarendszer-telepites" location="intent_split" label="Telepítés menete">
+                    Telepítés menete
+                  </SecondaryButton>
+                </div>
+              </article>
+            </Reveal>
+
+            <Reveal delay={0.1}>
+              <article className="card-elevated p-7 sm:p-8 h-full flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="w-10 h-10 rounded bg-accent/15 border border-accent/30 flex items-center justify-center">
+                      <Wrench className="w-5 h-5 text-accent" aria-hidden="true" />
+                    </div>
+                    <span className="label text-accent">Szerviz és bővítés</span>
+                  </div>
+                  <h3 className="font-display text-2xl font-semibold text-ink mb-3">
+                    Meglévő kamerarendszer javítása vagy bővítése
+                  </h3>
+                  <p className="text-muted leading-[1.7] mb-6">
+                    Nincs kép, hibás kamera, rögzítési hiba, akadozó távoli elérés vagy új kamera hozzáadása — először
+                    azonosítjuk a rendszert és a kompatibilitást.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-3">
+                  <PrimaryButton href="/kapcsolat?tipus=javitas" location="intent_split" label="Kamerát javíttatnék">
+                    Kamerát javíttatnék
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </PrimaryButton>
+                  <SecondaryButton href="/kamerarendszer-javitas" location="intent_split" label="Javítás és bővítés">
+                    Javítás és bővítés
+                  </SecondaryButton>
+                </div>
+              </article>
+            </Reveal>
           </div>
         </div>
       </section>
 
-      <section className="py-28 bg-bg border-t border-line/50">
-        <div className="max-w-site mx-auto px-6 grid lg:grid-cols-2 gap-12 items-start">
+      {/* 4. TELEPÍTÉSI FOLYAMAT ÖT LÉPÉSBEN */}
+      <section className="py-20 lg:py-24 bg-bg">
+        <div className="max-w-site mx-auto px-6">
           <Reveal>
             <SectionHeading
-              eyebrow="Méretezés"
-              title="Ésszerűen méretezett rendszer, felesleges eszközök nélkül."
-              description="Nem előre csomagolt kameradarabszámból indulunk ki. Az ajánlat alapja a megfigyelni kívánt terület, a képigény, a rögzítés, a kábelezés és a helyszín."
+              eyebrow="Munkamenet"
+              title="Telepítési folyamat öt lépésben"
+              description="Átlátható műszaki egyeztetés és kivitelezés az első kapcsolatfelvételtől a rendszer átadásáig."
             />
-            <p className="mt-4 text-sm text-muted leading-[1.7] max-w-xl">
-              Az ajánlatban az eszközök és a kivitelezés legyen egyértelműen követhető.
-            </p>
           </Reveal>
-          <Reveal delay={0.08}>
-            <div className="surface-card">
-              <h3 className="font-display font-semibold text-ink mb-3">Kamerarendszer helyszíni felmérése</h3>
-              <p className="text-sm text-muted leading-[1.7] mb-6">
-                A kamerák helyét, látómezejét, a szükséges eszközöket, a kábelezést és a rendszer műszaki feltételeit
-                a helyszín adottságai alapján egyeztetjük.
-              </p>
-              <PrimaryButton href="/kapcsolat?tipus=uj" location="assessment" label="Felmérést kérek">
-                Felmérést kérek
-              </PrimaryButton>
+          <div className="mt-10 grid sm:grid-cols-2 lg:grid-cols-5 gap-5">
+            {processSteps.map((item, index) => (
+              <Reveal key={item.step} delay={index * 0.05}>
+                <article className="surface-card h-full p-6 flex flex-col">
+                  <span className="font-mono text-xs font-semibold text-accent tracking-widest mb-3">
+                    {item.step}. LÉPÉS
+                  </span>
+                  <h3 className="font-display font-semibold text-lg text-ink mb-2">{item.title}</h3>
+                  <p className="text-sm text-muted leading-[1.65]">{item.text}</p>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+          <div className="mt-12 rounded-lg border border-line bg-surface p-6 sm:p-8">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-6">
+              <h3 className="font-display text-lg font-semibold text-ink">Egy tipikus kamerarendszer felépítése</h3>
+              <Link href="/kamerarendszer-tervezes" className="text-xs text-accent hover:underline font-medium">
+                Kamerarendszer tervezés részletei →
+              </Link>
             </div>
-          </Reveal>
+            <SystemDiagram />
+          </div>
         </div>
       </section>
 
-      <section className="py-16 bg-surface border-y border-line">
+      {/* 5. KIEMELT FIX MUNKADÍJAK */}
+      <section className="py-20 lg:py-24 bg-surface border-y border-line">
         <div className="max-w-site mx-auto px-6">
           <Reveal>
-            <SectionHeading eyebrow="Eszközök" title="Márkák, amelyekkel dolgozunk." />
-            <p className="mt-4 text-muted leading-[1.7] max-w-2xl">
-              Hikvision · Dahua · VideoSec. Meglévő rendszer javításánál először azonosítjuk a pontos típust és a
-              kompatibilitást.
-            </p>
-            <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {['Hikvision', 'Dahua', 'VideoSec'].map((brand) => (
-                <div key={brand} className="rounded-lg border border-line bg-bg px-6 py-5">
-                  <p className="font-mono text-sm tracking-wide text-silver">{brand}</p>
-                </div>
-              ))}
+            <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+              <SectionHeading
+                eyebrow="Átlátható díjazás"
+                title="Kiemelt fix munkadíjak"
+                description={`${VAT_LABEL}. ${MATERIALS_DISCLAIMER}`}
+              />
+              <div className="shrink-0">
+                <SecondaryButton href="/arak" location="home_pricing" label="Teljes árlista megtekintése">
+                  Teljes árlista megtekintése
+                  <ArrowRight size={16} aria-hidden="true" />
+                </SecondaryButton>
+              </div>
             </div>
           </Reveal>
+
+          <div className="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {featuredPrices.map((item, index) => (
+              <Reveal key={item.id} delay={index * 0.04}>
+                <article className="card-elevated p-6 h-full flex flex-col justify-between hover:border-accent/40 transition-colors">
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-3">
+                      <span className="eyebrow-chip">{getPriceTypeLabel(item.type)}</span>
+                      <span className="text-xs text-muted">27% ÁFA-val</span>
+                    </div>
+                    <h3 className="font-display font-semibold text-ink text-lg leading-snug mb-2">{item.name}</h3>
+                    <p className="font-display text-2xl font-bold text-accent mb-3">{formatPricingDisplay(item)}</p>
+                    {item.note && <p className="text-sm text-muted leading-[1.65] mb-5">{item.note}</p>}
+                  </div>
+                  <Link
+                    href={buildQuoteHref(item)}
+                    className="inline-flex items-center justify-between w-full rounded-[4px] border border-line bg-surface hover:border-accent/50 hover:text-accent px-4 py-2.5 text-sm font-medium text-ink transition-colors"
+                  >
+                    Ajánlatkérés erre a munkára
+                    <ArrowRight size={15} aria-hidden="true" />
+                  </Link>
+                </article>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
 
-      <section className="py-28 bg-bg">
-        <div className="max-w-site mx-auto px-6">
-          <Reveal>
-            <SectionHeading title="Egy tipikus kamerarendszer felépítése." />
-          </Reveal>
-          <Reveal delay={0.08}>
-            <div className="mt-10 rounded-lg border border-line bg-surface p-6 sm:p-10">
-              <SystemDiagram />
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      <section className="py-28 bg-bg border-t border-line/50">
+      {/* 6. VALÓDI REFERENCIÁK */}
+      <section className="py-20 lg:py-24 bg-bg">
         <div className="max-w-site mx-auto px-6">
           <Reveal>
             <SectionHeading
               eyebrow="Referenciák"
-              title="Korábbi kamerarendszer-projektjeink"
-              description="Néhány elvégzett kamerarendszer Székesfehérváron és Fejér vármegyében. A részletek anonimizálva szerepelnek."
+              title="Valódi, elvégzett kamerarendszerek"
+              description="Korábbi kivitelezéseink Székesfehérváron és Fejér vármegyében. A helyszínek és ügyfelek védelme érdekében anonimizálva."
             />
           </Reveal>
           <div className="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -371,35 +412,78 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="py-28 bg-bg border-t border-line/50">
+      {/* 7. MI TÖRTÉNIK AZ AJÁNLATKÉRÉS UTÁN? */}
+      <section className="py-20 lg:py-24 bg-surface border-y border-line">
         <div className="max-w-site mx-auto px-6">
-          <Reveal>
-            <SectionHeading
-              title="A kamera használatának jogszerűsége is számít."
-              description="A megfigyelt terület, a tájékoztatás, a felvételek kezelése és a hozzáférés adatvédelmi kérdés lehet. A rendszer telepítése önmagában nem jelent jogi megfelelőségi garanciát; összetett esetben adatvédelmi vagy jogi szakértő bevonása indokolt."
-            />
-          </Reveal>
-        </div>
-      </section>
-
-      <section className="py-28 bg-bg border-t border-line/50">
-        <div className="max-w-site mx-auto px-6">
-          <Reveal>
-            <SectionHeading
-              eyebrow="Igényfelmérés"
-              title="Írja le a kamerarendszer-igényét lépésről lépésre."
-              description="Az igényfelmérés strukturáltan gyűjti a helyszín, a terület és a rendszer típusát. Pontos ár a helyszín ismerete nélkül nem jelenik meg."
-            />
-          </Reveal>
-          <div className="mt-8">
-            <PrimaryButton href="/kalkulator" location="home_configurator" label="Igényfelmérés indítása">
-              Igényfelmérés indítása
-            </PrimaryButton>
+          <div className="grid lg:grid-cols-12 gap-10 items-start">
+            <div className="lg:col-span-5">
+              <Reveal>
+                <SectionHeading
+                  eyebrow="Következő lépések"
+                  title="Mi történik az ajánlatkérés után?"
+                  description="Nincs kötelezettség és nincs sablonos becslés: a helyszín alapján tételesen egyeztetünk."
+                />
+                <div className="mt-7 flex flex-wrap gap-3">
+                  <PrimaryButton href="/kalkulator" location="home_post_inquiry" label="Munkadíj-kalkulátor">
+                    Munkadíj-kalkulátor indítása
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </PrimaryButton>
+                  <SecondaryButton href="/kapcsolat" location="home_post_inquiry" label="Közvetlen ajánlatkérés">
+                    Közvetlen ajánlatkérés
+                  </SecondaryButton>
+                </div>
+              </Reveal>
+            </div>
+            <div className="lg:col-span-7 space-y-4">
+              {postInquirySteps.map((step, index) => (
+                <Reveal key={step.title} delay={index * 0.05}>
+                  <div className="card-elevated p-5 sm:p-6 flex items-start gap-4">
+                    <CheckCircle2 className="w-5 h-5 text-accent shrink-0 mt-0.5" aria-hidden="true" />
+                    <div>
+                      <h3 className="font-display font-semibold text-ink text-base mb-1">{step.title}</h3>
+                      <p className="text-sm text-muted leading-[1.65]">{step.text}</p>
+                    </div>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="py-28 bg-bg border-t border-line/50">
+      {/* 8. SZOLGÁLTATÁSI TERÜLET */}
+      <section className="py-20 bg-bg border-b border-line/50">
+        <div className="max-w-site mx-auto px-6 grid lg:grid-cols-2 gap-8 items-center">
+          <Reveal>
+            <div className="flex items-center gap-2 text-accent mb-3">
+              <MapPin size={18} aria-hidden="true" />
+              <span className="label">Szolgáltatási terület</span>
+            </div>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink mb-4">
+              Székesfehérvár és Fejér vármegye
+            </h2>
+            <p className="text-muted leading-[1.7]">
+              Helyszíni felmérést, új kamerarendszer telepítést, meglévő rendszerek javítását, bővítését és
+              karbantartását Székesfehérváron és Fejér vármegyében vállaljuk.
+            </p>
+          </Reveal>
+          <Reveal delay={0.08}>
+            <div className="surface-card flex items-start gap-4">
+              <ShieldCheck className="w-6 h-6 text-accent shrink-0 mt-0.5" aria-hidden="true" />
+              <div>
+                <h3 className="font-display font-semibold text-ink mb-2">Jogszerű használat és adatkezelés</h3>
+                <p className="text-sm text-muted leading-[1.7]">
+                  A kamerarendszer telepítése önmagában nem jelent automatikus adatvédelmi megfelelőséget. A megfigyelés
+                  célját, jogalapját, tájékoztatását és megőrzési idejét az üzemeltető ügyfél határozza meg.
+                </p>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 9. GYAKORI KÉRDÉSEK */}
+      <section className="py-20 lg:py-24 bg-bg">
         <div className="max-w-site mx-auto px-6">
           <Reveal>
             <SectionHeading eyebrow="Gyakori kérdések" title="A telepítés előtt ezeket szokták megkérdezni." />
@@ -407,22 +491,38 @@ export default function HomePage() {
           <div className="mt-10 max-w-3xl">
             <FaqAccordion items={FAQ_ITEMS} />
           </div>
+          <div className="mt-8 flex flex-wrap gap-4 text-sm">
+            <Link href="/arak" className="text-accent hover:underline font-medium">
+              Árak és feltételek →
+            </Link>
+            <Link href="/kamerarendszer-telepites" className="text-muted hover:text-ink transition-colors">
+              Kamerarendszer telepítés →
+            </Link>
+            <Link href="/kamerarendszer-javitas" className="text-muted hover:text-ink transition-colors">
+              Kamerarendszer javítás →
+            </Link>
+            <Link href="/kamerarendszer-tervezes" className="text-muted hover:text-ink transition-colors">
+              Kamerarendszer tervezés →
+            </Link>
+          </div>
         </div>
       </section>
 
-      <section className="py-8 bg-surface border-y border-line">
-        <div className="max-w-site mx-auto px-6">
+      <section className="py-6 bg-surface border-t border-line">
+        <div className="max-w-site mx-auto px-6 flex flex-wrap items-center justify-between gap-4">
           <p className="text-xs text-muted">
             A Kamera Fehérvár szolgáltatást a <span className="font-semibold text-ink">SIROTECH Kft.</span> nyújtja.
           </p>
+          <p className="text-xs text-muted">Hikvision · Dahua · VideoSec rendszerek telepítése és szervize</p>
         </div>
       </section>
 
+      {/* 10. KAPCSOLAT ÉS AJÁNLATKÉRÉS */}
       <FinalCta
         title="Új kamerarendszer vagy javítás?"
-        description="Adja meg a helyszínt, az ingatlan típusát és röviden, mire van szüksége."
-        primary={{ label: 'Ajánlatkérés', href: '/kapcsolat' }}
-        secondary={{ label: 'Igényfelmérés', href: '/kalkulator' }}
+        description="Adja meg a helyszínt, az ingatlan típusát és röviden, mire van szüksége. Tételes, átlátható ajánlattal válaszolunk."
+        primary={{ label: 'Ajánlatot kérek', href: '/kapcsolat?tipus=uj' }}
+        secondary={{ label: 'Árak megtekintése', href: '/arak' }}
       />
     </SiteShell>
   );

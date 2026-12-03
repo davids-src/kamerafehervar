@@ -12,7 +12,7 @@ export const SITE_URL =
 export const PHONE_DISPLAY =
   process.env.NEXT_PUBLIC_PHONE || process.env.NEXT_PUBLIC_SIRONIC_PHONE || '+36 70 273 5532';
 export const PHONE_HREF = `tel:${PHONE_DISPLAY.replace(/[\s-]/g, '')}`;
-export const EMAIL = process.env.NEXT_PUBLIC_EMAIL || 'szia@kamerafehervar.hu';
+export const EMAIL = process.env.NEXT_PUBLIC_EMAIL || 'fehervar@sirotech.hu';
 
 /** Canonical routes only — sitemap and navigation derive from this list. */
 export const routeConfigs: RouteConfig[] = [
@@ -70,23 +70,41 @@ export const routeConfigs: RouteConfig[] = [
     contentUpdatedAt: '2026-09-30',
   },
   {
+    path: '/arak',
+    title: 'Kamerarendszer telepítés árak Székesfehérváron | Kamera Fehérvár',
+    description:
+      'Átlátható, fix díjas kamerarendszer telepítési, bővítési és javítási munkadíjak Székesfehérváron. Bruttó árak, 27% ÁFA; az eszközök külön tételként szerepelnek.',
+    contentUpdatedAt: '2026-12-03',
+    keywords: [
+      'kamerarendszer árak Székesfehérvár',
+      'kamerarendszer telepítés árak',
+      'kamera telepítés munkadíj',
+    ],
+  },
+  {
     path: '/kapcsolat',
     title: 'Kapcsolat / ajánlatkérés | Kamera Fehérvár',
     description:
       'Ajánlatkérés kamerarendszer tervezésre, telepítésre, bővítésre vagy javításra Székesfehérváron.',
-    contentUpdatedAt: '2026-09-30',
+    contentUpdatedAt: '2026-12-03',
   },
   {
-    path: '/adatvedelem',
-    title: 'Adatvédelmi tájékoztató | Kamera Fehérvár',
-    description: 'Adatvédelmi tájékoztató — Kamera Fehérvár (SIROTECH Kft.)',
-    contentUpdatedAt: '2026-09-30',
+    path: '/adatkezeles',
+    title: 'Adatkezelési tájékoztató | Kamera Fehérvár',
+    description: 'Adatkezelési tájékoztató — Kamera Fehérvár (SIROTECH Kft.)',
+    contentUpdatedAt: '2026-12-03',
   },
   {
     path: '/aszf',
     title: 'Általános Szerződési Feltételek | Kamera Fehérvár',
     description: 'Általános Szerződési Feltételek — Kamera Fehérvár (SIROTECH Kft.)',
-    contentUpdatedAt: '2026-09-30',
+    contentUpdatedAt: '2026-12-03',
+  },
+  {
+    path: '/impresszum',
+    title: 'Impresszum | Kamera Fehérvár',
+    description: 'Impresszum és szolgáltatói adatok — Kamera Fehérvár (SIROTECH Kft.)',
+    contentUpdatedAt: '2026-12-03',
   },
   {
     path: '/referenciak',
@@ -113,7 +131,7 @@ export const urlMigrations: { from: string; to: string; permanent: boolean }[] =
   { from: '/uzleti-kamerarendszer', to: '/uzlet-telephely', permanent: true },
   { from: '/otthoni-kamerarendszer', to: '/csaladi-haz-nyaralo', permanent: true },
   { from: '/riaszto-es-beleptetes', to: '/', permanent: true },
-  { from: '/adatkezeles', to: '/adatvedelem', permanent: true },
+  { from: '/adatvedelem', to: '/adatkezeles', permanent: true },
 ];
 
 export function getRouteByPath(path: string): RouteConfig | undefined {
@@ -122,9 +140,11 @@ export function getRouteByPath(path: string): RouteConfig | undefined {
 
 export const navItems = [
   { name: 'Főoldal', href: '/' },
-  { name: 'Szolgáltatások', href: '/kamerarendszer-telepites' },
-  { name: 'Referenciák', href: '/referenciak' },
-  { name: 'Családi ház', href: '/csaladi-haz-nyaralo' },
+  { name: 'Kamerarendszer telepítés', href: '/kamerarendszer-telepites' },
+  { name: 'Kamerarendszer javítás', href: '/kamerarendszer-javitas' },
+  { name: 'Családi ház és nyaraló', href: '/csaladi-haz-nyaralo' },
   { name: 'Üzlet és telephely', href: '/uzlet-telephely' },
+  { name: 'Referenciák', href: '/referenciak' },
+  { name: 'Árak', href: '/arak' },
   { name: 'Kapcsolat', href: '/kapcsolat' },
 ];

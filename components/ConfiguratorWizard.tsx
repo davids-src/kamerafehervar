@@ -1,9 +1,15 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowLeft, ArrowRight, Calculator, CheckCircle2 } from 'lucide-react';
 import { PrimaryButton } from './PrimaryButton';
 import { SecondaryButton } from './SecondaryButton';
+import {
+  MATERIALS_DISCLAIMER,
+  VAT_LABEL,
+  estimateLaborFromWizard,
+} from '@/lib/pricing-data';
 import {
   trackConfiguratorStart,
   trackConfiguratorStep,
@@ -80,7 +86,7 @@ function mapTask(system?: string) {
 function optionClass(active: boolean) {
   return `w-full text-left rounded-lg border px-4 py-3 text-sm transition-colors duration-150 ${
     active
-      ? 'border-accent bg-[#1A6BE812] text-ink'
+      ? 'border-accent bg-[#1A6BE818] text-ink font-medium'
       : 'border-line bg-bg text-muted hover:border-silver/50 hover:text-ink'
   }`;
 }
@@ -103,6 +109,19 @@ export function ConfiguratorWizard() {
 
   const total = 8;
   const progress = (step / total) * 100;
+  const estimate = estimateLaborFromWizard({
+    system: answers.system,
+    cameras: answers.cameras,
+    existing: answers.existing,
+  });
+
+  const contactQuery = new URLSearchParams({
+    tipus: estimate.taskSlug,
+    szolgaltatas: estimate.label,
+    ...(estimate.cameraCountParam ? { kameraszam: estimate.cameraCountParam } : {}),
+  }).toString();
+
+  const prefilledContactHref = `/kapcsolat?${contactQuery}`;
 
   const validate = () => {
     if (step === 1 && !answers.property) return 'Válasszon ingatlantípust.';
@@ -165,6 +184,7 @@ export function ConfiguratorWizard() {
       `Megfigyelt területek: ${answers.zones.join(', ')}`,
       `Távoli elérés: ${answers.remote}`,
       `Meglévő kábelezés/rendszer: ${answers.existing}`,
+      `Tájékoztató munkadíj-becslés: ${estimate.label} (${estimate.priceText})`,
       note ? `Megjegyzés: ${note}` : '',
     ]
       .filter(Boolean)
@@ -210,10 +230,16 @@ export function ConfiguratorWizard() {
         </div>
         <h2 className="font-display text-2xl font-semibold text-ink mb-3">Az igényfelmérés elkészült.</h2>
         <p className="text-muted leading-[1.7] mb-6">
-          A megadott adatok alapján előkészítjük a kamerarendszer műszaki egyeztetését. A pontos ajánlathoz a helyszín
-          és a kivitelezési feltételek ismerete szükséges. Pontos ár vagy ársáv a helyszíni adottságok nélkül nem
-          adható.
+          A megadott adatok alapján előkészítjük a kamerarendszer műszaki egyeztetését és a tételes ajánlatot, amely
+          külön tartalmazza a munkadíjat és a szükséges eszközöket.
         </p>
+
+        <div className="card-elevated p-5 mb-6">
+          <p className="label text-accent mb-2">Tájékoztató munkadíj-becslés ({VAT_LABEL})</p>
+          <p className="font-display text-xl font-bold text-ink mb-1">{estimate.priceText}</p>
+          <p className="text-xs text-muted leading-relaxed">{estimate.note}</p>
+        </div>
+
         <ul className="space-y-2 text-sm text-muted mb-8">
           <li>Ingatlan: {answers.property}</li>
           <li>Terület: {answers.area}</li>
@@ -223,9 +249,15 @@ export function ConfiguratorWizard() {
           <li>Távoli elérés: {answers.remote}</li>
           <li>Meglévő állapot: {answers.existing}</li>
         </ul>
-        <SecondaryButton href="/kapcsolat" location="kalkulator" label="Kapcsolat">
-          Kapcsolat
-        </SecondaryButton>
+        <div className="flex flex-wrap gap-3">
+          <PrimaryButton href={prefilledContactHref} location="kalkulator_success" label="Ajánlatkérés előtöltve">
+            Ajánlatkérés előtöltött adatokkal
+            <ArrowRight size={16} aria-hidden="true" />
+          </PrimaryButton>
+          <SecondaryButton href="/arak" location="kalkulator_success" label="Teljes árlista">
+            Teljes árlista
+          </SecondaryButton>
+        </div>
       </div>
     );
   }
@@ -282,63 +314,84 @@ export function ConfiguratorWizard() {
       )}
 
       {step === 8 && (
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <h2 className="font-display text-xl sm:text-2xl font-semibold text-ink mb-2">
-            Hová küldhetjük az ajánlatkérést?
-          </h2>
-          <p className="text-sm text-muted leading-[1.7] mb-4">
-            A megadott adatok alapján műszaki egyeztetést készítünk elő. Pontos ár a helyszín ismerete nélkül nem
-            jelenik meg.
-          </p>
-          <div>
-            <label htmlFor="cfg-name" className={labelClass}>
-              Név *
-            </label>
-            <input id="cfg-name" name="name" required className={fieldClass} autoComplete="name" />
-          </div>
-          <div>
-            <label htmlFor="cfg-phone" className={labelClass}>
-              Telefonszám *
-            </label>
-            <input id="cfg-phone" name="phone" type="tel" required className={fieldClass} autoComplete="tel" />
-          </div>
-          <div>
-            <label htmlFor="cfg-email" className={labelClass}>
-              E-mail
-            </label>
-            <input id="cfg-email" name="email" type="email" className={fieldClass} autoComplete="email" />
-          </div>
-          <div>
-            <label htmlFor="cfg-location" className={labelClass}>
-              Település *
-            </label>
-            <input id="cfg-location" name="location" required className={fieldClass} />
-          </div>
-          <div>
-            <label htmlFor="cfg-message" className={labelClass}>
-              További megjegyzés
-            </label>
-            <textarea id="cfg-message" name="message" rows={3} className={`${fieldClass} resize-none`} />
-          </div>
-          <div className="flex items-start gap-2.5">
-            <input id="cfg-consent" name="consent" type="checkbox" required className="mt-1 w-4 h-4" />
-            <label htmlFor="cfg-consent" className="text-xs text-muted leading-relaxed">
-              Hozzájárulok adataim kezeléséhez a kapcsolatfelvétel céljából (SIROTECH Kft.).{' '}
-              <a href="/adatvedelem" className="text-accent hover:underline" target="_blank" rel="noopener noreferrer">
-                Adatvédelmi tájékoztató
-              </a>{' '}
-              *
-            </label>
-          </div>
-          {submitState === 'error' && (
-            <p className="text-sm text-ink" role="alert">
-              {submitError}
+        <div className="space-y-6">
+          <div className="card-elevated p-5 sm:p-6 border-accent/30">
+            <div className="flex items-center gap-2 text-accent mb-2">
+              <Calculator size={16} aria-hidden="true" />
+              <span className="label">Tájékoztató munkadíj-becslés · {VAT_LABEL}</span>
+            </div>
+            <p className="text-sm text-silver font-medium mb-1">{estimate.label}</p>
+            <p className="font-display text-2xl font-bold text-ink mb-2">{estimate.priceText}</p>
+            <p className="text-xs text-muted leading-relaxed mb-3">{estimate.note}</p>
+            <p className="text-xs text-silver/90 border-t border-line pt-3">
+              {MATERIALS_DISCLAIMER} Ez az eredmény kizárólag tájékoztató munkadíj-becslés, nem minősül végleges
+              árajánlatnak.
             </p>
-          )}
-          <PrimaryButton type="submit" disabled={submitState === 'submitting'} className="w-full">
-            {submitState === 'submitting' ? 'Küldés folyamatban...' : 'Igényfelmérés elküldése'}
-          </PrimaryButton>
-        </form>
+            <div className="mt-4">
+              <Link
+                href={prefilledContactHref}
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:underline"
+              >
+                Tovább az ajánlatkérő űrlapra előtöltött kameraszámmal és munkatípussal
+                <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <h2 className="font-display text-xl sm:text-2xl font-semibold text-ink mb-2">
+              Vagy küldje el az igényfelmérést közvetlenül innen:
+            </h2>
+            <div>
+              <label htmlFor="cfg-name" className={labelClass}>
+                Név *
+              </label>
+              <input id="cfg-name" name="name" required className={fieldClass} autoComplete="name" />
+            </div>
+            <div>
+              <label htmlFor="cfg-phone" className={labelClass}>
+                Telefonszám *
+              </label>
+              <input id="cfg-phone" name="phone" type="tel" required className={fieldClass} autoComplete="tel" />
+            </div>
+            <div>
+              <label htmlFor="cfg-email" className={labelClass}>
+                E-mail
+              </label>
+              <input id="cfg-email" name="email" type="email" className={fieldClass} autoComplete="email" />
+            </div>
+            <div>
+              <label htmlFor="cfg-location" className={labelClass}>
+                Település *
+              </label>
+              <input id="cfg-location" name="location" required className={fieldClass} placeholder="Székesfehérvár" />
+            </div>
+            <div>
+              <label htmlFor="cfg-message" className={labelClass}>
+                További megjegyzés
+              </label>
+              <textarea id="cfg-message" name="message" rows={3} className={`${fieldClass} resize-none`} />
+            </div>
+            <div className="flex items-start gap-2.5">
+              <input id="cfg-consent" name="consent" type="checkbox" required className="mt-1 w-4 h-4" />
+              <label htmlFor="cfg-consent" className="text-xs text-muted leading-relaxed">
+                Hozzájárulok adataim kezeléséhez a kapcsolatfelvétel céljából (SIROTECH Kft.).{' '}
+                <a href="/adatkezeles" className="text-accent hover:underline" target="_blank" rel="noopener noreferrer">
+                  Adatkezelési tájékoztató
+                </a>{' '}
+                *
+              </label>
+            </div>
+            {submitState === 'error' && (
+              <p className="text-sm text-ink" role="alert">
+                {submitError}
+              </p>
+            )}
+            <PrimaryButton type="submit" disabled={submitState === 'submitting'} className="w-full">
+              {submitState === 'submitting' ? 'Küldés folyamatban...' : 'Igényfelmérés és ajánlatkérés elküldése'}
+            </PrimaryButton>
+          </form>
+        </div>
       )}
 
       {error ? (

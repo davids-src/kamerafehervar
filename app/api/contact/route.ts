@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Érvénytelen feladat típus.' }, { status: 400 });
     }
 
-    const adminEmail = process.env.SIROTECH_ADMIN_EMAIL;
+    const adminEmail = process.env.SIROTECH_ADMIN_EMAIL || 'fehervar@sirotech.hu';
     const smtpHost = process.env.SMTP_HOST;
     const smtpUser = process.env.SMTP_USER;
     const smtpPass = process.env.SMTP_PASS;
@@ -132,7 +132,7 @@ export async function POST(req: NextRequest) {
           </div>
           <div style="border-top:3px solid #1A6BE8;padding:20px;background:#FFFFFF;">
             <p style="margin:0 0 12px;line-height:1.55;">${confirmBody}</p>
-            <p style="margin:20px 0 0;color:#647383;font-size:13px;">SIROTECH Kft.<br/>+36 70 273 5532<br/>szia@kamerafehervar.hu</p>
+            <p style="margin:20px 0 0;color:#647383;font-size:13px;">SIROTECH Kft.<br/>+36 70 273 5532<br/>fehervar@sirotech.hu</p>
           </div>
         </div>
       `;

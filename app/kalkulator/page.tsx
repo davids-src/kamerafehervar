@@ -20,8 +20,8 @@ export default function KalkulatorPage() {
           <Breadcrumb items={[{ name: 'Igényfelmérés', url: '/kalkulator' }]} className="mb-8" />
           <SectionHeading
             eyebrow="Kalkulátor"
-            title="Kamerarendszer igényfelmérés"
-            description="Írja le a helyszínt és a műszaki igényt. Pontos ár a helyszín és a kivitelezési feltételek ismerete nélkül nem adható."
+            title="Kamerarendszer igényfelmérés és munkadíj-becslés"
+            description="Adja meg a helyszín és a rendszer alapadatait. A kalkulátor kizárólag tájékoztató munkadíj-becslést ad a fix díjas árlistánk alapján; a kamerák, rögzítő, HDD és anyagok külön tételt képeznek."
             as="h1"
           />
         </div>

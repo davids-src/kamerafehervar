@@ -7,7 +7,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'Mennyibe kerül egy kamerarendszer telepítése?',
     answer:
-      'Az ajánlat alapja a megfigyelni kívánt terület, a képigény, a rögzítés, a kábelezés és a helyszín – nem előre csomagolt kameradarabszám. Pontos árat a feladat részleteinek egyeztetése után adunk.',
+      'A telepítési munkadíjakat előre meghatározott, fix tételek alapján számoljuk (bruttó árak, 27% ÁFA). A kamerák, rögzítők (NVR), merevlemezek, PoE switchek és szerelési anyagok minden esetben külön tételként szerepelnek az ajánlatban a helyszíni igények alapján.',
   },
   {
     question: 'Hány kamerára van szükségem?',

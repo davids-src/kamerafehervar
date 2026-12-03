@@ -10,19 +10,19 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        bg: '#0A0A0C',
-        surface: '#111116',
-        panel: '#18181F',
-        line: '#2A2A35',
-        ink: '#F0F0F5',
-        silver: '#C0C0D0',
+        bg: '#0B0D12',
+        surface: '#141923',
+        panel: '#1B2432',
+        line: '#253042',
+        ink: '#F4F7FB',
+        silver: '#D2DCE8',
         accent: {
           DEFAULT: '#1A6BE8',
-          hover: '#287CF0',
+          hover: '#2B7BF5',
         },
         muted: {
-          DEFAULT: '#8888A0',
-          foreground: '#8888A0',
+          DEFAULT: '#AAB5C5',
+          foreground: '#AAB5C5',
         },
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',

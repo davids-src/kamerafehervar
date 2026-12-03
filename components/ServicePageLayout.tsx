@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { SiteShell } from './SiteShell';
 import { Breadcrumb, type BreadcrumbItem } from './Breadcrumb';
@@ -74,10 +75,31 @@ export function ServicePageLayout({
                 {secondaryCta.label}
               </SecondaryButton>
             ) : (
-              <SecondaryButton href="/referenciak" location={location} label="Megnézem a referenciákat">
-                Megnézem a referenciákat
+              <SecondaryButton href="/arak" location={location} label="Fix munkadíjak megtekintése">
+                Fix munkadíjak megtekintése
               </SecondaryButton>
             )}
+          </div>
+
+          <div className="mt-10 pt-8 border-t border-line/60 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
+            <Link href="/arak" className="text-accent hover:underline font-medium">
+              Árlista és munkadíjak →
+            </Link>
+            <Link href="/kalkulator" className="hover:text-ink transition-colors">
+              Munkadíj-kalkulátor →
+            </Link>
+            <Link href="/kamerarendszer-telepites" className="hover:text-ink transition-colors">
+              Kamerarendszer telepítés →
+            </Link>
+            <Link href="/kamerarendszer-javitas" className="hover:text-ink transition-colors">
+              Kamerarendszer javítás →
+            </Link>
+            <Link href="/kamerarendszer-tervezes" className="hover:text-ink transition-colors">
+              Kamerarendszer tervezés →
+            </Link>
+            <Link href="/kapcsolat" className="hover:text-ink transition-colors">
+              Kapcsolat →
+            </Link>
           </div>
         </div>
       </section>

@@ -34,9 +34,9 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   alternates: { canonical: '/' },
   icons: {
-    icon: [{ url: '/kamerafehervar_logo_new.png' }],
-    shortcut: '/kamerafehervar_logo_new.png',
-    apple: '/kamerafehervar_logo_new.png',
+    icon: [{ url: '/kamerafehervar_logo_new_new.png' }],
+    shortcut: '/kamerafehervar_logo_new_new.png',
+    apple: '/kamerafehervar_logo_new_new.png',
   },
   openGraph: {
     type: 'website',
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     description:
       'Kamerarendszer tervezés, telepítés, bővítés és javítás Székesfehérváron. Családi ház, nyaraló, üzlet és telephely.',
     url: SITE_URL,
-    images: [{ url: `${SITE_URL}/kamerafehervar_logo_new.png` }],
+    images: [{ url: `${SITE_URL}/kamerafehervar_logo_new_new.png` }],
   },
   robots: { index: true, follow: true },
 };
@@ -54,14 +54,16 @@ export const metadata: Metadata = {
 const jsonLd = [
   {
     '@context': 'https://schema.org',
-    '@type': 'ProfessionalService',
-    '@id': `${SITE_URL}/#service`,
-    name: 'Kamera Fehérvár',
+    '@type': 'LocalBusiness',
+    '@id': `${SITE_URL}/#localbusiness`,
+    name: 'Kamera Fehérvár – SIROTECH Kft.',
     description:
       'Kamerarendszer tervezés, telepítés, bővítés és javítás Székesfehérváron és Fejér vármegyében.',
     telephone: '+36702735532',
-    email: 'szia@kamerafehervar.hu',
+    email: 'fehervar@sirotech.hu',
     url: SITE_URL,
+    image: `${SITE_URL}/kamerafehervar_logo_new_new.png`,
+    priceRange: '$$',
     areaServed: [
       { '@type': 'City', name: 'Székesfehérvár' },
       { '@type': 'AdministrativeArea', name: 'Fejér vármegye' },
@@ -73,11 +75,23 @@ const jsonLd = [
       postalCode: '8000',
       addressCountry: 'HU',
     },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    '@id': `${SITE_URL}/#service`,
+    name: 'Kamerarendszer tervezés, telepítés és javítás',
+    serviceType: 'Kamerarendszer telepítés és karbantartás',
+    description:
+      'Kamerarendszer tervezés, fix díjas telepítés, bővítés és hibafeltárás családi házakhoz, nyaralókhoz, üzletekhez és telephelyekhez Székesfehérváron és Fejér vármegyében.',
+    areaServed: [
+      { '@type': 'City', name: 'Székesfehérvár' },
+      { '@type': 'AdministrativeArea', name: 'Fejér vármegye' },
+    ],
     provider: {
-      '@type': 'Organization',
-      name: 'SIROTECH Kft.',
-      vatID: '33056151-2-07',
-      registrationNumber: 'Cg. 07-09-037603',
+      '@type': 'LocalBusiness',
+      '@id': `${SITE_URL}/#localbusiness`,
+      name: 'Kamera Fehérvár – SIROTECH Kft.',
     },
   },
   {
@@ -85,8 +99,10 @@ const jsonLd = [
     '@type': 'Organization',
     '@id': `${SITE_URL}/#organization`,
     name: 'SIROTECH Kft. (Kamera Fehérvár)',
+    legalName: 'SIROTECH Informatikai és Biztonságtechnikai Kft.',
+    vatID: '33056151-2-07',
     url: SITE_URL,
-    logo: `${SITE_URL}/kamerafehervar_logo_new.png`,
+    logo: `${SITE_URL}/kamerafehervar_logo_new_new.png`,
     contactPoint: {
       '@type': 'ContactPoint',
       telephone: '+36702735532',
