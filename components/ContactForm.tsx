@@ -83,7 +83,6 @@ export function ContactForm({ defaultTask, className = '' }: { defaultTask?: Tas
   }, [searchParams, defaultTask]);
 
   const showExistingFields = EXISTING_TASKS.includes(task);
-  const showCameraCountField = showExistingFields || Boolean(prefilledCameraCount);
 
   const handleStart = () => {
     if (!hasStarted) {
@@ -108,7 +107,7 @@ export function ContactForm({ defaultTask, className = '' }: { defaultTask?: Tas
       property: propertyVal,
       location: locationVal,
       brand: showExistingFields ? formData.get('brand') : undefined,
-      camera_count: showCameraCountField ? cameraCount || formData.get('camera_count') : undefined,
+      camera_count: cameraCount || formData.get('camera_count') || undefined,
       name: formData.get('name'),
       phone: formData.get('phone'),
       email: formData.get('email'),
@@ -220,7 +219,7 @@ export function ContactForm({ defaultTask, className = '' }: { defaultTask?: Tas
 
       <div>
         <label htmlFor="location" className={labelClass}>
-          Település *
+          Település / telepítés helye *
         </label>
         <input type="text" id="location" name="location" required placeholder="Székesfehérvár" className={fieldClass} />
       </div>
@@ -240,22 +239,21 @@ export function ContactForm({ defaultTask, className = '' }: { defaultTask?: Tas
         </div>
       )}
 
-      {showCameraCountField && (
-        <div>
-          <label htmlFor="camera_count" className={labelClass}>
-            {showExistingFields ? 'Jelenlegi kamerák száma, ha ismert' : 'Tervezett kamerák száma'}
-          </label>
-          <input
-            type="number"
-            id="camera_count"
-            name="camera_count"
-            min={0}
-            value={cameraCount}
-            onChange={(e) => setCameraCount(e.target.value)}
-            className={fieldClass}
-          />
-        </div>
-      )}
+      <div>
+        <label htmlFor="camera_count" className={labelClass}>
+          {showExistingFields ? 'Jelenlegi kamerák száma, ha ismert' : 'Kamerák tervezett száma'}
+        </label>
+        <input
+          type="number"
+          id="camera_count"
+          name="camera_count"
+          min={1}
+          placeholder={showExistingFields ? 'pl. 4' : 'pl. 2 vagy 4'}
+          value={cameraCount}
+          onChange={(e) => setCameraCount(e.target.value)}
+          className={fieldClass}
+        />
+      </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
@@ -288,6 +286,11 @@ export function ContactForm({ defaultTask, className = '' }: { defaultTask?: Tas
           name="message"
           rows={4}
           required
+          placeholder={
+            showExistingFields
+              ? 'Írja le röviden a meglévő rendszer állapotát, a kamerák elhelyezését vagy a tapasztalt hibát…'
+              : 'Írja le röviden az elképzelést, a megfigyelni kívánt területeket vagy a helyszín adottságait…'
+          }
           value={messageText}
           onChange={(e) => setMessageText(e.target.value)}
           className={`${fieldClass} resize-none`}

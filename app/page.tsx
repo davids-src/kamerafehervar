@@ -367,12 +367,29 @@ export default function HomePage() {
                 <article className="card-elevated p-6 h-full flex flex-col justify-between hover:border-accent/40 transition-colors">
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-3">
-                      <span className="eyebrow-chip">{getPriceTypeLabel(item.type)}</span>
-                      <span className="text-xs text-muted">27% ÁFA-val</span>
+                      <span className="eyebrow-chip">
+                        {item.unit === 'csomag' ? 'Munkadíj csomag' : getPriceTypeLabel(item.type)}
+                      </span>
+                      <span className="text-xs text-muted">bruttó, 27% ÁFA</span>
                     </div>
                     <h3 className="font-display font-semibold text-ink text-lg leading-snug mb-2">{item.name}</h3>
-                    <p className="font-display text-2xl font-bold text-accent mb-3">{formatPricingDisplay(item)}</p>
-                    {item.note && <p className="text-sm text-muted leading-[1.65] mb-5">{item.note}</p>}
+                    <p className="font-display text-2xl font-bold text-accent mb-1 whitespace-nowrap">
+                      {formatPricingDisplay(item)}
+                    </p>
+                    <p className="text-xs font-medium text-silver mb-3">
+                      Munkadíj · az eszközök és anyagok külön fizetendők
+                    </p>
+                    {item.note && <p className="text-sm text-muted leading-[1.65] mb-4">{item.note}</p>}
+                    {item.workSteps && item.workSteps.length > 0 && (
+                      <ul className="space-y-1.5 border-t border-line/70 pt-3 mb-5">
+                        {item.workSteps.map((step) => (
+                          <li key={step} className="flex items-start gap-2 text-xs text-muted leading-[1.5]">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-accent shrink-0 mt-0.5" aria-hidden="true" />
+                            <span>{step}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
                   <Link
                     href={buildQuoteHref(item)}

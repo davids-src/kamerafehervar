@@ -1,4 +1,4 @@
-export type PriceType = 'fix' | 'fm_indulo' | 'fix_indulo' | 'egyedi_fix_ajanlat';
+export type PriceType = 'fix' | 'egyedi_ajanlat';
 
 export type ContactTaskSlug = 'uj' | 'bovites' | 'javitas' | 'karbantartas';
 
@@ -9,6 +9,8 @@ export interface PricingItem {
   unit: string;
   type: PriceType;
   note?: string;
+  /** A csomagban szereplő pontos munkafolyamatok */
+  workSteps?: string[];
   /** Pre-fill parameters for /kapcsolat */
   taskSlug: ContactTaskSlug;
   defaultCameraCount?: string;
@@ -22,95 +24,113 @@ export interface PricingCategory {
   items: PricingItem[];
 }
 
-export const VAT_LABEL = 'Bruttó árak, 27% ÁFA';
+export const VAT_LABEL = 'Lakossági bruttó árak (27% ÁFA)';
+
+export const LABOR_ONLY_BADGE = 'Munkadíj · Eszközök és anyagok külön fizetendők';
 
 export const MATERIALS_DISCLAIMER =
-  'Minden eszköz (kamerák, NVR, HDD, PoE switch, kábelek, dobozok, csatornák, tápegységek és szerelési anyagok) külön tétel az ajánlatban.';
+  'A feltüntetett összegek kizárólag munkadíjak. A kamerák, rögzítők (NVR), merevlemezek, kábelek, kapcsolók (PoE switch), dobozok, csatornák és egyéb szerelési anyagok külön fizetendők.';
 
-export const PRICING_CATEGORIES: PricingCategory[] = [
+export const PACKAGE_CATEGORY: PricingCategory = {
+  id: 'telepitesi-csomagok',
+  name: 'Lakossági telepítési csomagok (munkadíjak)',
+  note: 'A csomagárak kizárólag telepítési munkadíjak, nem komplett kamerarendszer-árak. Átlagos hozzáférésű, normál kábelnyomvonalú lakossági telepítésekre vonatkoznak; az eszközök és anyagok külön fizetendők.',
+  defaultTaskSlug: 'uj',
+  items: [
+    {
+      id: 'csomag-1-2',
+      name: '1–2 kamerás rendszer telepítése',
+      price: 59900,
+      unit: 'csomag',
+      type: 'fix',
+      note: 'Kisebb lakossági kamerarendszer alaptelepítése, felszereléssel és alapbeállítással.',
+      workSteps: [
+        'Legfeljebb 2 kamera felszerelése és rögzítése normál hozzáférésű helyszínen',
+        'Alap kábelnyomvonal kiépítése és csatlakozók szerelése',
+        'Rögzítő (NVR) alapbeállítása és felvételi próba',
+        'Mobilalkalmazás alapbeállítása, közös teszt és átadás',
+      ],
+      taskSlug: 'uj',
+      defaultCameraCount: '2',
+    },
+    {
+      id: 'csomag-4',
+      name: '4 kamerás rendszer telepítése',
+      price: 119900,
+      unit: 'csomag',
+      type: 'fix',
+      note: 'Négy kamerás rendszer telepítése, kábelezési és eszköz-elhelyezési alapfeladatokkal.',
+      workSteps: [
+        'Legfeljebb 4 kamera felszerelése, beállítása és látószög-finomítása',
+        'Normál kábelnyomvonal kiépítése és eszközök elhelyezése',
+        'NVR rögzítő alapkonfigurációja és merevlemez üzembe helyezése',
+        'Mobilalkalmazás beállítása, közös próba és átadás',
+      ],
+      taskSlug: 'uj',
+      defaultCameraCount: '4',
+    },
+    {
+      id: 'csomag-8',
+      name: '8 kamerás rendszer telepítése',
+      price: 199900,
+      unit: 'csomag',
+      type: 'fix',
+      note: 'Nyolc kamerás rendszer telepítése, alapkonfigurációval és átadással.',
+      workSteps: [
+        'Legfeljebb 8 kamera felszerelése és látószög-beállítása',
+        'Normál kábelezési és rögzítési alapfeladatok elvégzése',
+        'NVR rögzítő és PoE hálózati eszközök alapkonfigurációja',
+        'Mobilalkalmazás beállítása, teljes körű teszt és átadás',
+      ],
+      taskSlug: 'uj',
+      defaultCameraCount: '8',
+    },
+  ],
+};
+
+export const SERVICE_CATEGORIES: PricingCategory[] = [
   {
-    id: 'telepitesi-csomagok',
-    name: 'Kamerarendszer telepítési csomagok',
-    note: 'A csomagok kizárólag munkadíjak. A hardver és az anyagköltség külön fizetendő.',
+    id: 'telepites-es-beallitas',
+    name: 'Telepítés és beállítás',
+    note: 'Különálló telepítési és konfigurálási munkadíjak. Az eszközök és szerelési anyagok külön fizetendők.',
     defaultTaskSlug: 'uj',
     items: [
       {
-        id: 'csomag-1-2',
-        name: '1–2 kamerás rendszer telepítési munkadíja',
-        price: 89900,
-        unit: 'rendszer',
+        id: 'belteri-kamera-telepites',
+        name: 'Beltéri kamera telepítése',
+        price: 24900,
+        unit: 'db',
         type: 'fix',
-        note: 'Legfeljebb 2 kamera felszerelése, alap kábelezési munkadíj, rögzítő alapbeállítás és próba.',
-        taskSlug: 'uj',
-        defaultCameraCount: '2',
+        note: 'Kamera felszerelése, csatlakoztatása és alapbeállítása normál hozzáférésű beltéri helyszínen.',
+        taskSlug: 'bovites',
+        defaultCameraCount: '1',
       },
       {
-        id: 'csomag-4',
-        name: '4 kamerás rendszer telepítési munkadíja',
-        price: 149900,
-        unit: 'rendszer',
-        type: 'fix',
-        note: 'Legfeljebb 4 kamera felszerelése, NVR alapbeállítás, mobilos elérés, teszt és átadás.',
-        taskSlug: 'uj',
-        defaultCameraCount: '4',
-      },
-      {
-        id: 'csomag-8',
-        name: '8 kamerás rendszer telepítési munkadíja',
-        price: 269900,
-        unit: 'rendszer',
-        type: 'fix',
-        note: 'Legfeljebb 8 kamera felszerelése, NVR, mobilos elérés, teszt és átadás.',
-        taskSlug: 'uj',
-        defaultCameraCount: '8',
-      },
-    ],
-  },
-  {
-    id: 'kamera-telepites-bovites',
-    name: 'Kamera telepítése és bővítés',
-    defaultTaskSlug: 'bovites',
-    items: [
-      {
-        id: 'belteri-kamera-bovites',
-        name: 'Beltéri kamera felszerelése meglévő rendszerhez',
+        id: 'kulteri-kamera-telepites',
+        name: 'Kültéri kamera telepítése',
         price: 29900,
         unit: 'db',
         type: 'fix',
+        note: 'Kültéri kamera felszerelése, kötődobozos csatlakoztatása és látószög-beállítása.',
         taskSlug: 'bovites',
         defaultCameraCount: '1',
       },
-      {
-        id: 'kulteri-kamera-bovites',
-        name: 'Kültéri kamera felszerelése meglévő rendszerhez',
-        price: 34900,
-        unit: 'db',
-        type: 'fix',
-        taskSlug: 'bovites',
-        defaultCameraCount: '1',
-      },
-    ],
-  },
-  {
-    id: 'rogzitok-halozat',
-    name: 'Rögzítők és hálózati eszközök',
-    defaultTaskSlug: 'uj',
-    items: [
       {
         id: 'nvr-telepites',
         name: 'NVR rögzítő telepítése és alapbeállítása',
-        price: 49900,
+        price: 39900,
         unit: 'db',
         type: 'fix',
+        note: 'Rögzítő üzembe helyezése, csatornák és rögzítési ütemezés alapbeállítása.',
         taskSlug: 'uj',
       },
       {
-        id: 'mobil-tavoli-eleres',
-        name: 'Mobilalkalmazás és távoli elérés beállítása',
+        id: 'mobil-beallitas',
+        name: 'Mobilalkalmazás beállítása',
         price: 14900,
         unit: 'rendszer',
         type: 'fix',
-        note: 'Egy rendszer és legfeljebb 2 felhasználói eszköz.',
+        note: 'Távoli elérés konfigurálása és mobilalkalmazás beállítása a meglévő hálózati feltételek mellett.',
         taskSlug: 'javitas',
       },
       {
@@ -119,55 +139,69 @@ export const PRICING_CATEGORIES: PricingCategory[] = [
         price: 19900,
         unit: 'db',
         type: 'fix',
+        note: 'PoE hálózati kapcsoló bekötése, portok ellenőrzése és alapkonfiguráció.',
         taskSlug: 'uj',
       },
     ],
   },
   {
-    id: 'javitas-karbantartas',
-    name: 'Javítás és karbantartás',
+    id: 'javitas-es-bovites',
+    name: 'Javítás és bővítés',
+    note: 'Meglévő kamerarendszerek hibakeresése, eszközcseréje és bővítése. A cserealkatrészek külön fizetendők.',
     defaultTaskSlug: 'javitas',
     items: [
       {
         id: 'hibafeltaras',
-        name: 'Meglévő kamerarendszer hibafeltárása',
+        name: 'Kamerarendszer hibafeltárása',
         price: 29900,
-        unit: 'rendszer',
+        unit: 'alkalom',
         type: 'fix',
-        note: 'Egy rendszer, legfeljebb 8 kamera alapvizsgálata. Javítás és alkatrész külön.',
+        note: 'Meglévő rendszer helyszíni vizsgálata, hibaok azonosítása és javítási javaslat készítése.',
         taskSlug: 'javitas',
       },
       {
         id: 'kamera-csere',
-        name: 'Egy kamera cseréje meglévő kábelezéssel',
+        name: 'Kamera cseréje',
         price: 19900,
         unit: 'db',
         type: 'fix',
+        note: 'Hibás vagy elavult kamera cseréje meglévő, működő kábelezés mellett.',
         taskSlug: 'javitas',
         defaultCameraCount: '1',
       },
       {
         id: 'nvr-csere',
-        name: 'NVR cseréje és rendszerbeállítása',
+        name: 'NVR rögzítő cseréje és beállítása',
         price: 59900,
-        unit: 'rendszer',
+        unit: 'db',
         type: 'fix',
+        note: 'Rögzítő cseréje, kamerák újracsatlakoztatása, rögzítési és mobilos beállítások átvitele.',
         taskSlug: 'javitas',
       },
       {
         id: 'hdd-csere',
-        name: 'HDD csere vagy bővítés rögzítőben',
+        name: 'Merevlemez cseréje',
         price: 24900,
         unit: 'db',
         type: 'fix',
+        note: 'Rögzítőben lévő merevlemez cseréje, inicializálása és rögzítési teszt.',
         taskSlug: 'javitas',
       },
+    ],
+  },
+  {
+    id: 'karbantartas',
+    name: 'Karbantartás',
+    note: 'Időszakos átvizsgálás, tisztítás, csatlakozók és rögzítési állapot ellenőrzése.',
+    defaultTaskSlug: 'karbantartas',
+    items: [
       {
         id: 'karbantartas-8',
         name: 'Kamerarendszer karbantartása 8 kameráig',
-        price: 39900,
-        unit: 'alkalom',
+        price: 34900,
+        unit: 'rendszer',
         type: 'fix',
+        note: 'Kamerák tisztítása, látószög-ellenőrzés, kötődobozok, tápegységek és rögzítés átvizsgálása.',
         taskSlug: 'karbantartas',
         defaultCameraCount: '8',
       },
@@ -175,73 +209,34 @@ export const PRICING_CATEGORIES: PricingCategory[] = [
         id: 'karbantartas-16',
         name: 'Kamerarendszer karbantartása 9–16 kameráig',
         price: 59900,
-        unit: 'alkalom',
+        unit: 'rendszer',
         type: 'fix',
+        note: '9–16 kamerás rendszer teljes körű átvizsgálása, tisztítása és rögzítési ellenőrzése.',
         taskSlug: 'karbantartas',
         defaultCameraCount: '12',
       },
     ],
   },
-  {
-    id: 'tervezes-kabelezes',
-    name: 'Tervezés és kábelezés',
-    defaultTaskSlug: 'uj',
-    items: [
-      {
-        id: 'kabelnyomvonal',
-        name: 'Kábelnyomvonal kiépítésének munkadíja',
-        price: 2500,
-        unit: 'fm',
-        type: 'fm_indulo',
-        note: 'Normál, hozzáférhető kábelút esetén.',
-        taskSlug: 'uj',
-      },
-      {
-        id: 'tervezes-dokumentalt',
-        name: 'Kamerarendszer tervezése és dokumentált kamerakiosztás',
-        price: 39900,
-        unit: 'projekt',
-        type: 'fix_indulo',
-        taskSlug: 'uj',
-      },
-    ],
-  },
-  {
-    id: 'nagyobb-rendszerek',
-    name: 'Nagyobb rendszerek',
-    defaultTaskSlug: 'uj',
-    items: [
-      {
-        id: 'tarsashaz-telephely',
-        name: 'Társasházi, üzleti és telephelyi kamerarendszer',
-        price: null,
-        unit: 'projekt',
-        type: 'egyedi_fix_ajanlat',
-        note: 'Kameraszám, kábelút, hálózat, rögzítési idő és műszaki igény alapján.',
-        taskSlug: 'uj',
-      },
-    ],
-  },
 ];
 
+export const PRICING_CATEGORIES: PricingCategory[] = [PACKAGE_CATEGORY, ...SERVICE_CATEGORIES];
+
 export const PRICING_CONDITIONS: string[] = [
-  'Minden ár bruttó, 27% ÁFÁ-val.',
-  'A közzétett árak munkadíjak.',
-  'Kamerák, NVR, HDD, PoE switch, kábelek, dobozok, csatornák, tápegységek és minden egyéb anyag külön fizetendő.',
-  'A csomagárak a megadott kameradarabszámig érvényesek.',
-  'A csomagár normál hozzáférhetőségű, átlagos kábelnyomvonalat feltételez.',
-  'Falvésés, földmunka, emelőkosaras munka, különleges rögzítés és rendkívüli kábelnyomvonal külön ajánlat.',
-  'A meglévő rendszerhez történő bővítés előtt a kompatibilitást ellenőrizni kell.',
-  'A javítási ár a feltárás díját tartalmazza, a cserealkatrészt és a további javítási munkát nem.',
-  'Többletmunka csak előzetesen elfogadott fix ajánlat alapján végezhető.',
+  'A feltüntetett összegek lakossági bruttó forintárak (27% ÁFA-val), és kizárólag munkadíjak.',
+  'A csomagárak átlagos hozzáférésű, normál kábelnyomvonalú lakossági telepítésekre vonatkoznak.',
+  'A csomagár nem tartalmazza a kamerákat, rögzítőt, merevlemezt, kábeleket, csatornákat, kötődobozokat, kapcsolókat és egyéb anyagokat — ezek külön fizetendők.',
+  'Hosszú vagy nehezen kivitelezhető kábelnyomvonal, jelentős faláttörés, magasban végzett munka, emelőkosár vagy különleges rögzítés esetén egyedi ajánlat szükséges.',
+  'Társasházi, több lépcsőházas és nagyobb kamerarendszerek esetén minden esetben helyszíni felmérés alapján készül ajánlat.',
+  'A többletmunkát csak előzetes árközlés és ügyfél-jóváhagyás után végezzük el.',
+  'A helyszíni felmérés feltételeit minden esetben előre egyeztetjük.',
 ];
 
 export const FEATURED_PRICING_IDS = [
   'csomag-1-2',
   'csomag-4',
   'csomag-8',
+  'kulteri-kamera-telepites',
   'hibafeltaras',
-  'kulteri-kamera-bovites',
   'karbantartas-8',
 ] as const;
 
@@ -262,25 +257,17 @@ export function formatHuf(amount: number): string {
 
 export function formatPricingDisplay(item: PricingItem): string {
   if (item.price === null) {
-    return 'Egyedi fix ajánlat';
+    return 'Egyedi ajánlat';
   }
-  const formatted = formatHuf(item.price);
-  if (item.type === 'fm_indulo' || item.type === 'fix_indulo') {
-    return `${formatted}-tól / ${item.unit}`;
-  }
-  return `${formatted} / ${item.unit}`;
+  return `${formatHuf(item.price)} / ${item.unit}`;
 }
 
 export function getPriceTypeLabel(type: PriceType): string {
   switch (type) {
     case 'fix':
-      return 'Fix munkadíj';
-    case 'fm_indulo':
-      return 'Induló fm díj';
-    case 'fix_indulo':
-      return 'Induló fix díj';
-    case 'egyedi_fix_ajanlat':
-      return 'Egyedi fix ajánlat';
+      return 'Munkadíj';
+    case 'egyedi_ajanlat':
+      return 'Egyedi ajánlat';
   }
 }
 
@@ -305,7 +292,7 @@ export interface LaborEstimate {
 
 /**
  * Tájékoztató munkadíj-becslés a kalkulátor választásai alapján,
- * kizárólag a fenti munkadíjakból számolva (hardverárak nélkül).
+ * kizárólag a fenti munkadíjakból számolva (eszköz- és anyagárak nélkül).
  */
 export function estimateLaborFromWizard(params: {
   system?: string;
@@ -317,14 +304,14 @@ export function estimateLaborFromWizard(params: {
   const findItem = (id: string) => all.find((i) => i.id === id)!;
 
   if (system === 'Meglévő rendszer bővítése') {
-    const extCam = findItem('kulteri-kamera-bovites');
-    const intCam = findItem('belteri-kamera-bovites');
+    const extCam = findItem('kulteri-kamera-telepites');
+    const intCam = findItem('belteri-kamera-telepites');
     if (cameras === '1–4 kamera') {
       return {
         label: 'Meglévő rendszer bővítése (1–4 kamera)',
         amount: extCam.price,
         priceText: `Beltéri: ${formatHuf(intCam.price!)} / db · Kültéri: ${formatHuf(extCam.price!)} / db`,
-        note: 'A pontos munkadíj a bővítésre kerülő kamerák számától, elhelyezésétől és a kompatibilitás ellenőrzésétől függ. Eszköz- és anyagköltség külön tétel.',
+        note: 'A pontos munkadíj a bővítésre kerülő kamerák számától, elhelyezésétől és a kompatibilitás ellenőrzésétől függ. A kamerák és anyagok külön fizetendők.',
         taskSlug: 'bovites',
         cameraCountParam: '2',
       };
@@ -332,8 +319,8 @@ export function estimateLaborFromWizard(params: {
     return {
       label: 'Meglévő rendszer nagyobb bővítése',
       amount: null,
-      priceText: `Egyedi fix ajánlat (kamera felszerelés ${formatHuf(intCam.price!)}–${formatHuf(extCam.price!)} / db-tól)`,
-      note: 'Nagyobb bővítésnél a meglévő NVR/DVR csatornaszámát, PoE kapacitását és a kábelnyomvonalat előzetesen felmérjük. Eszközök és anyagok külön tétel.',
+      priceText: `Egyedi ajánlat (kamera telepítés: ${formatHuf(intCam.price!)}–${formatHuf(extCam.price!)} / db)`,
+      note: 'Nagyobb bővítésnél a meglévő NVR/DVR csatornaszámát, PoE kapacitását és a kábelnyomvonalat előzetesen felmérjük. Eszközök és anyagok külön fizetendők.',
       taskSlug: 'bovites',
       cameraCountParam: cameras === '5–8 kamera' ? '6' : undefined,
     };
@@ -347,7 +334,7 @@ export function estimateLaborFromWizard(params: {
         label: `${pkg12.name} vagy ${pkg4.name}`,
         amount: pkg4.price,
         priceText: `${formatHuf(pkg12.price!)} (1–2 kamera) – ${formatHuf(pkg4.price!)} (4 kameráig)`,
-        note: 'Tájékoztató csomag munkadíj normál hozzáférhetőségű kábelút esetén. A kamerák, NVR, HDD, kábel és egyéb anyagok külön tételként szerepelnek az ajánlatban.',
+        note: 'Tájékoztató csomag munkadíj normál hozzáférhetőségű kábelút esetén. A kamerák, rögzítő, merevlemez, kábel és egyéb anyagok külön fizetendők.',
         taskSlug: 'uj',
         cameraCountParam: '4',
       };
@@ -357,8 +344,8 @@ export function estimateLaborFromWizard(params: {
       return {
         label: pkg8.name,
         amount: pkg8.price,
-        priceText: `${formatHuf(pkg8.price!)} (${pkg8.unit})`,
-        note: 'Tájékoztató csomag munkadíj legfeljebb 8 kameráig, normál kábelnyomvonal esetén. A hardver és az anyagköltség külön fizetendő.',
+        priceText: `${formatHuf(pkg8.price!)} / ${pkg8.unit}`,
+        note: 'Tájékoztató csomag munkadíj legfeljebb 8 kameráig, normál kábelnyomvonal esetén. A kamerák, rögzítő és anyagköltség külön fizetendő.',
         taskSlug: 'uj',
         cameraCountParam: '8',
       };
@@ -366,23 +353,23 @@ export function estimateLaborFromWizard(params: {
     case '9–16 kamera':
     case '17–32 kamera':
     case '32 kamera felett': {
-      const big = findItem('tarsashaz-telephely');
       return {
-        label: big.name,
+        label: 'Nagyobb vagy társasházi kamerarendszer',
         amount: null,
-        priceText: 'Egyedi fix ajánlat',
-        note: '8 kamera feletti rendszereknél a kameraszám, kábelnyomvonal, PoE hálózat és rögzítési idő alapján készítünk tételes, fix összegű ajánlatot. Eszközök külön tétel.',
+        priceText: 'Egyedi ajánlat helyszíni felmérés alapján',
+        note: '8 kamera feletti vagy társasházi rendszereknél minden esetben helyszíni felmérés alapján, a kameraszám, kábelnyomvonal és hálózati igények szerint adunk ajánlatot.',
         taskSlug: 'uj',
         cameraCountParam: cameras === '9–16 kamera' ? '12' : cameras === '17–32 kamera' ? '24' : '32',
       };
     }
     default: {
-      const design = findItem('tervezes-dokumentalt');
+      const pkg12 = findItem('csomag-1-2');
+      const pkg8 = findItem('csomag-8');
       return {
-        label: 'Helyszíni felmérés és méretezés alapján',
+        label: 'Helyszíni egyeztetés alapján',
         amount: null,
-        priceText: `Tervezés ${formatHuf(design.price!)}-tól / vagy csomagár 1–8 kameráig`,
-        note: 'A kameraszám pontosítása után az 1–2, 4 vagy 8 kamerás fix csomag munkadíjaink, illetve nagyobb rendszernél egyedi fix ajánlat alapján dolgozunk. Hardver külön tétel.',
+        priceText: `${formatHuf(pkg12.price!)} – ${formatHuf(pkg8.price!)} (1–8 kamerás csomag munkadíjak)`,
+        note: 'A kameraszám pontosítása után az 1–2, 4 vagy 8 kamerás csomag munkadíjaink, illetve nagyobb rendszernél egyedi ajánlat alapján dolgozunk. Eszközök és anyagok külön fizetendők.',
         taskSlug: 'uj',
       };
     }
